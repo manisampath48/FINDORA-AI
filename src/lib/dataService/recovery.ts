@@ -158,6 +158,19 @@ export async function scheduleRecoveryHandover(params: {
       statusCode: 409,
     });
   }
+  const canSchedule =
+    params.actorId === params.claim.claimantId ||
+    params.actorId === params.claim.finderId ||
+    params.actorRole === 'hubStaff';
+  if (!canSchedule) {
+    throw new AppError({
+      code: 'RECOVERY_SCHEDULE_UNAUTHORIZED',
+      category: 'authorization',
+      message:
+        'Only the claim participants or authorized Recovery Hub staff can schedule a handover.',
+      statusCode: 403,
+    });
+  }
   const recordId = generateId('rec');
   const nowIso = new Date().toISOString();
   const recordDoc = {
@@ -227,6 +240,15 @@ export async function advanceRecoveryRecord(params: {
   actorRole: UserRole;
   note: string;
 }): Promise<RecoveryRecord> {
+  if (params.record.status === 'recovered' || params.record.status === 'cancelled') {
+    throw new AppError({
+      code: 'RECOVERY_FINALIZED',
+      category: 'conflict',
+      message: 'This recovery record is already finalized and cannot be modified.',
+      statusCode: 409,
+    });
+  }
+
   const nowIso = new Date().toISOString();
   const cleanNote = sanitizeText(params.note, 240);
 
@@ -237,6 +259,14 @@ export async function advanceRecoveryRecord(params: {
         category: 'authorization',
         message: ERROR_MESSAGES.RECOVERY_HUB_STAFF_RECEIPT_ONLY,
         statusCode: 403,
+      });
+    }
+    if (params.record.status !== 'scheduled') {
+      throw new AppError({
+        code: 'RECOVERY_INVALID_TRANSITION',
+        category: 'conflict',
+        message: 'Hub receipt can only be confirmed when the handover is scheduled.',
+        statusCode: 409,
       });
     }
     const nextTrail = appendAuditEntry(params.record.auditTrail, {
@@ -274,6 +304,14 @@ export async function advanceRecoveryRecord(params: {
         category: 'authorization',
         message: ERROR_MESSAGES.RECOVERY_HUB_STAFF_RELEASE_ONLY,
         statusCode: 403,
+      });
+    }
+    if (params.record.status !== 'received_at_hub') {
+      throw new AppError({
+        code: 'RECOVERY_INVALID_TRANSITION',
+        category: 'conflict',
+        message: 'Hub release can only be confirmed after the item is received at the hub.',
+        statusCode: 409,
       });
     }
     const nextTrail = appendAuditEntry(params.record.auditTrail, {
@@ -365,6 +403,14 @@ export async function confirmRecoveryWithHandoverCode(params: {
   verifierId: string;
   verifierRole: UserRole;
 }): Promise<RecoveryRecord> {
+  if (params.record.status === 'recovered' || params.record.status === 'cancelled') {
+    throw new AppError({
+      code: 'RECOVERY_FINALIZED',
+      category: 'conflict',
+      message: 'This recovery record is already finalized and cannot be modified.',
+      statusCode: 409,
+    });
+  }
   if (params.record.claimantId === params.verifierId) {
     throw new AppError({
       code: 'SELF_VERIFICATION_FORBIDDEN',

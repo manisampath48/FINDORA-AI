@@ -210,18 +210,30 @@ FINDORA AI runs as a unified Express + Vite SPA server (`server.ts`) that serves
    ```bash
    npm run build
    ```
-   Compiles `dist/` with source maps disabled (`build.sourcemap: false`) and fingerprinted image assets under `dist/assets/`.
-2. **Configure server-side secrets & runtime env vars** in Cloud Run / your Node host (never in client code or `.env` committed to Git):
+   Runs `NODE_ENV=production vite build` to compile `dist/` with React production JSX, zero source maps (`build.sourcemap: false`), zero dev file paths, and fingerprinted image assets under `dist/assets/`.
+2. **Configure server-side secrets & runtime env vars** in Cloud Run / your Node.js 22 host (never in client code or `.env` committed to Git):
    - `NODE_ENV=production`
    - `GEMINI_API_KEY` (**required** server-side secret)
-   - `HANDOVER_CODE_SECRET` (**recommended** persistent 32+ byte secret, e.g. `openssl rand -hex 32`)
+   - `HANDOVER_CODE_SECRET` (**required for production restarts** — persistent 32+ byte secret, e.g. `openssl rand -hex 32`)
    - `PORT=3000` (or platform-assigned `PORT`)
-3. **Start the production server**:
+3. **Configure single-instance Cloud Run scaling while handover OTPs remain process-local**:
+   Because `HandoverCodeService` and `UserRateLimiter` store active state in Node.js process memory, deploy Cloud Run explicitly pinned to a single active instance (`--max-instances=1`):
+   ```bash
+   gcloud run deploy findora-ai \
+     --source . \
+     --region <your-region> \
+     --min-instances=0 \
+     --max-instances=1 \
+     --set-env-vars="NODE_ENV=production" \
+     --set-secrets="GEMINI_API_KEY=gemini-api-key:latest,HANDOVER_CODE_SECRET=handover-code-secret:latest"
+   ```
+   _(Moving to multi-instance autoscaling requires migrating OTP and rate-limit state to a shared store such as Redis or Firestore TTL records.)_
+4. **Start the production server** (executed automatically by Cloud Run / Node 22 hosts):
    ```bash
    npm start
    ```
-   (`node server.ts` on Node.js 22+, serving `/api/*` and `dist/` with CSP, HSTS, COOP, and security headers.)
-4. **Deploy Firestore rules & indexes only** via Firebase CLI:
+   (`node server.ts` on Node.js 22+, serving `/api/*` and `dist/` with CSP, HSTS, COOP, and security headers over HTTPS.)
+5. **Deploy Firestore rules & indexes only** via Firebase CLI:
    ```bash
    firebase deploy --only firestore:rules,firestore:indexes
    ```

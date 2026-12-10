@@ -10,7 +10,7 @@ import {
 import { toUserSafeMessage } from '../lib/errors';
 import { claimAnswersSchema } from '../lib/validation';
 import type { ClaimRecord, PrivateItemDetails } from '../types/findora';
-import { EmptyState } from '../components/Skeletons';
+import { EmptyState, PageSkeleton } from '../components/Skeletons';
 import { ClaimCard } from '../components/claims/ClaimCard';
 import type { AppRoute } from '../components/AppShell';
 
@@ -111,14 +111,7 @@ export const ClaimsPage: React.FC<ClaimsPageProps> = ({ onNavigate }) => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-36 findora-card animate-pulse" />
-        <div className="h-36 findora-card animate-pulse" />
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-6">

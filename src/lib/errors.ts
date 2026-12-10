@@ -88,6 +88,7 @@ export function toUserSafeMessage(err: unknown, fallback: string): string {
           }
           return fallback;
         }
+        return fallback;
       } catch {
         return fallback;
       }

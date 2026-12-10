@@ -1,12 +1,18 @@
-import { Router, type Request, type RequestHandler, type Response } from 'express';
+import {
+  Router,
+  type ErrorRequestHandler,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from 'express';
 import { z } from 'zod';
 import { RATE_LIMIT_CONFIG } from '../src/config/appConfig.ts';
 import { validateAppConfig } from '../src/lib/configValidation.ts';
+import { isAppError } from '../src/lib/errors.ts';
 import type { ItemRecord } from '../src/types/findora.ts';
 import { type AuthenticatedUser, requireFirebaseAuth } from './authMiddleware.ts';
 import {
   extractItemAttributes,
-  GeminiSetupError,
   generateLeakCheckedQuestions,
   isGeminiConfigured,
   runInvestigationAgent,
@@ -54,8 +60,8 @@ type PublicItemSummary = Pick<
 >;
 
 function handleApiError(res: Response, err: unknown): void {
-  if (err instanceof GeminiSetupError) {
-    res.status(err.statusCode).json({ error: err.code, message: err.message });
+  if (isAppError(err)) {
+    res.status(err.statusCode).json({ error: err.code, message: err.userMessage });
     return;
   }
   if (err instanceof z.ZodError) {
@@ -125,6 +131,37 @@ function extractBearerToken(req: Request): string {
   const header = req.headers.authorization || '';
   return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
 }
+
+/**
+ * Express error-handling middleware that intercepts malformed JSON and oversized
+ * request body errors from `express.json()` and returns safe, structured JSON
+ * responses instead of Express's default HTML stack-trace page.
+ */
+export const jsonBodyErrorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  const bodyErr = err as { type?: string; status?: number; statusCode?: number };
+  if (
+    bodyErr?.type === 'entity.too.large' ||
+    bodyErr?.status === 413 ||
+    bodyErr?.statusCode === 413
+  ) {
+    res.status(413).json({
+      error: 'PAYLOAD_TOO_LARGE',
+      message: 'Request payload exceeds the 4 MB maximum size.',
+    });
+    return;
+  }
+  if (
+    bodyErr?.type === 'entity.parse.failed' ||
+    (err instanceof SyntaxError && (bodyErr?.status === 400 || bodyErr?.statusCode === 400))
+  ) {
+    res.status(400).json({
+      error: 'INVALID_JSON',
+      message: 'Malformed JSON request body.',
+    });
+    return;
+  }
+  next(err);
+};
 
 /**
  * Optional dependency injection overrides for constructing the Express API router in tests.

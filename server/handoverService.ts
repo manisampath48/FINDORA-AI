@@ -1,11 +1,12 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { HANDOVER_CONFIG } from '../src/config/appConfig.ts';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_LENGTH = 6;
-const DEFAULT_TTL_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_FAILED_ATTEMPTS = 5;
+const CODE_LENGTH = HANDOVER_CONFIG.CODE_LENGTH;
+const DEFAULT_TTL_MS = HANDOVER_CONFIG.TTL_MS;
+const MAX_FAILED_ATTEMPTS = HANDOVER_CONFIG.MAX_FAILED_ATTEMPTS;
 const ADMIN_EMAIL = 'manisampatharveti@gmail.com';
 
 export type HandoverErrorCode =
@@ -362,6 +363,7 @@ async function fetchFirestoreDocAsCaller(
     headers: {
       Authorization: `Bearer ${idToken}`,
     },
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (res.status === 404 || res.status === 403) {

@@ -65,6 +65,7 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
     item: ItemRecord;
     matchesCreated: number;
     mediaPreviewUrl?: string;
+    aiNote?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -181,6 +182,7 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
         item={createdResult.item}
         matchesCreated={createdResult.matchesCreated}
         mediaPreviewUrl={createdResult.mediaPreviewUrl}
+        aiNote={createdResult.aiNote}
         onNavigate={onNavigate}
         onViewReportsByType={onViewReportsByType}
         onReset={() => {

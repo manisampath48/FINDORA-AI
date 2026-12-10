@@ -20,6 +20,7 @@ import {
   runMatchingForItem,
   updateItemStatus,
 } from '../lib/dataService';
+import { toUserSafeMessage } from '../lib/errors';
 import { categoryLabel } from '../lib/matching';
 import { buildSafeMediaDataUrl } from '../lib/validation';
 import { EmptyState, PageSkeleton } from '../components/Skeletons';
@@ -96,7 +97,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
       setHasMore(res.hasMore);
       void hydrateItemPhotos(res.items);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load your reports from Firestore.');
+      setError(toUserSafeMessage(err, 'Unable to load your reports from Firestore.'));
     } finally {
       setLoading(false);
     }
@@ -117,7 +118,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
       setHasMore(res.hasMore);
       void hydrateItemPhotos(res.items);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load more reports.');
+      setError(toUserSafeMessage(err, 'Unable to load more reports.'));
     } finally {
       setLoadingMore(false);
     }
@@ -130,9 +131,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
       const details = await fetchPrivateItemDetails(itemId);
       setPrivateMap((prev) => ({ ...prev, [itemId]: details }));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Unable to load private details for this report.'
-      );
+      setError(toUserSafeMessage(err, 'Unable to load private details for this report.'));
     }
   };
 
@@ -148,7 +147,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
           : `No new qualifying matches found for "${item.title}" right now.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Match scan failed.');
+      setError(toUserSafeMessage(err, 'Match scan failed.'));
     } finally {
       setBusyId(null);
     }
@@ -161,7 +160,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
       await updateItemStatus(item.id, 'closed');
       setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, status: 'closed' } : it)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to close report right now.');
+      setError(toUserSafeMessage(err, 'Unable to close report right now.'));
     } finally {
       setBusyId(null);
     }

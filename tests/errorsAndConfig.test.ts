@@ -151,7 +151,7 @@ describe('Centralized appConfig invariants', () => {
     expect(RATE_LIMIT_CONFIG.HANDOVER_MAX_REQUESTS).toBe(20);
     expect(GEMINI_CONFIG.MODEL).toBeTruthy();
     expect(HANDOVER_CONFIG.CODE_LENGTH).toBe(6);
-    expect(MEDIA_CONFIG.MAX_ENCODED_CHARS).toBe(500_000);
+    expect(MEDIA_CONFIG.MAX_ENCODED_CHARS).toBe(500 * 1024);
     expect(STATUS_GROUPS.ACTIVE_ITEM_STATUSES).toContain('open');
     expect(ERROR_MESSAGES.HANDOVER_NO_SELF_VERIFY).toContain('self-verify');
   });

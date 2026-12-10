@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserMatches, runMatchInvestigation, startOwnershipClaim } from '../lib/dataService';
+import { toUserSafeMessage } from '../lib/errors';
 import { DEFAULT_MATCH_WEIGHTS } from '../lib/matching';
 import { EvidencePanel } from '../components/EvidencePanel';
 import { EmptyState, PageSkeleton } from '../components/Skeletons';
@@ -38,7 +39,7 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
       const data = await fetchUserMatches(user.uid);
       setMatches(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load candidate matches.');
+      setError(toUserSafeMessage(err, 'Unable to load candidate matches.'));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
         }.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Investigation Agent failed.');
+      setError(toUserSafeMessage(err, 'Investigation Agent failed.'));
     } finally {
       setBusyId(null);
     }
@@ -104,7 +105,7 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
       );
       onNavigate('claims');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not initiate ownership claim.');
+      setError(toUserSafeMessage(err, 'Could not initiate ownership claim.'));
     } finally {
       setBusyId(null);
     }

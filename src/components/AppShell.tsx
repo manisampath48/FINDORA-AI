@@ -244,7 +244,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-[#17243B] border-b border-[#334155] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sticky top-0 z-30 shadow-xs">
+        <header className="bg-[#17243B] border-b border-[#334155] px-4 sm:px-6 min-h-16 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -260,7 +260,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center flex-wrap sm:flex-nowrap justify-end gap-1.5 sm:gap-2.5 sm:shrink-0">
             {/* Global Search Trigger ("/" shortcut) */}
             <button
               type="button"

@@ -85,8 +85,9 @@ export const HANDOVER_CONFIG = {
  */
 export const MEDIA_CONFIG = {
   MAX_RAW_FILE_BYTES: 5 * 1024 * 1024,
-  MAX_ENCODED_CHARS: 500_000,
-  MAX_DIMENSION_PX: 800,
+  TARGET_ENCODED_BYTES: 200 * 1024,
+  MAX_ENCODED_CHARS: 500 * 1024,
+  MAX_DIMENSION_PX: 1024,
   ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp'] as const,
 } as const;
 

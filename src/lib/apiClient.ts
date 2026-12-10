@@ -51,10 +51,16 @@ export class ApiClientError extends AppError {
 // Deduplicate identical in-flight POST requests
 const inFlightRequests = new Map<string, Promise<unknown>>();
 
+const DEFAULT_AI_TIMEOUT_MS = 30_000;
+const DEFAULT_STANDARD_TIMEOUT_MS = 15_000;
+
 async function authenticatedPost<T>(
   endpoint: string,
   body: Record<string, unknown>,
-  dedupeKey?: string
+  dedupeKey?: string,
+  timeoutMs: number = endpoint.startsWith('/api/ai/')
+    ? DEFAULT_AI_TIMEOUT_MS
+    : DEFAULT_STANDARD_TIMEOUT_MS
 ): Promise<T> {
   const key = dedupeKey ?? `${endpoint}::${JSON.stringify(body)}`;
   const existing = inFlightRequests.get(key);
@@ -68,14 +74,36 @@ async function authenticatedPost<T>(
       throw new ApiClientError('UNAUTHORIZED', 'Please sign in with Google to continue.', 401);
     }
     const token = await user.getIdToken();
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    });
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let res: Response;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new ApiClientError(
+          'REQUEST_TIMEOUT',
+          'The request timed out. Please check your connection and retry.',
+          504
+        );
+      }
+      throw new ApiClientError(
+        'NETWORK_ERROR',
+        'Unable to reach the FINDORA server. Check your internet connection and retry.',
+        503
+      );
+    } finally {
+      clearTimeout(timer);
+    }
 
     const data = (await res.json().catch(() => ({}))) as {
       error?: string;
@@ -98,12 +126,20 @@ async function authenticatedPost<T>(
   return promise;
 }
 
-export async function fetchServiceHealth(): Promise<ServiceHealth> {
-  const res = await fetch('/api/health');
-  if (!res.ok) {
+export async function fetchServiceHealth(timeoutMs = 10_000): Promise<ServiceHealth> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch('/api/health', { signal: controller.signal });
+    if (!res.ok) {
+      return { ok: false, geminiConfigured: false, mapsConfigured: false, fcmConfigured: false };
+    }
+    return (await res.json()) as ServiceHealth;
+  } catch {
     return { ok: false, geminiConfigured: false, mapsConfigured: false, fcmConfigured: false };
+  } finally {
+    clearTimeout(timer);
   }
-  return (await res.json()) as ServiceHealth;
 }
 
 export async function apiExtractAttributes(payload: {

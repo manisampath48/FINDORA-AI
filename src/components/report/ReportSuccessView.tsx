@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ImageOff } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ImageOff } from 'lucide-react';
 import type { ItemRecord } from '../../types/findora';
 import type { AppRoute } from '../AppShell';
 
@@ -8,6 +8,7 @@ export interface ReportSuccessViewProps {
   item: ItemRecord;
   matchesCreated: number;
   mediaPreviewUrl?: string;
+  aiNote?: string;
   onNavigate: (route: AppRoute) => void;
   onViewReportsByType?: (filter: 'all' | 'lost' | 'found') => void;
   onReset: () => void;
@@ -22,6 +23,7 @@ export const ReportSuccessView: React.FC<ReportSuccessViewProps> = ({
   item,
   matchesCreated,
   mediaPreviewUrl,
+  aiNote,
   onNavigate,
   onViewReportsByType,
   onReset,
@@ -80,20 +82,32 @@ export const ReportSuccessView: React.FC<ReportSuccessViewProps> = ({
         </div>
       </div>
 
-      <div className="rounded-xl border border-border-cool bg-surface-cool/55 p-4 text-sm text-ink">
-        {matchesCreated > 0 ? (
-          <p>
-            FINDORA AI discovered{' '}
-            <strong className="font-semibold tabular-nums">{matchesCreated}</strong> potential match
-            {matchesCreated === 1 ? '' : 'es'} with grounded evidence.
-          </p>
-        ) : (
-          <p className="text-muted">
-            No matching {isLost ? 'found' : 'lost'} listings qualified yet. Future opposite-type
-            reports will automatically be checked against this listing.
-          </p>
-        )}
-      </div>
+      {aiNote ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-ink flex items-start gap-2.5"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-warning-ink" aria-hidden="true" />
+          <p>{aiNote}</p>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border-cool bg-surface-cool/55 p-4 text-sm text-ink">
+          {matchesCreated > 0 ? (
+            <p>
+              FINDORA AI discovered{' '}
+              <strong className="font-semibold tabular-nums">{matchesCreated}</strong> potential
+              match
+              {matchesCreated === 1 ? '' : 'es'} with grounded evidence.
+            </p>
+          ) : (
+            <p className="text-muted">
+              No matching {isLost ? 'found' : 'lost'} listings qualified yet. Future opposite-type
+              reports will automatically be checked against this listing.
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-3">
         <button

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserNotifications, markNotificationRead } from '../lib/dataService';
+import { toUserSafeMessage } from '../lib/errors';
 import { isFcmConfigured, requestFcmToken } from '../lib/firebase';
 import { EmptyState, PageSkeleton } from '../components/Skeletons';
 import type { AppRoute } from '../components/AppShell';
@@ -41,7 +42,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       setNotifications(list);
       onUnreadChange(list.filter((n) => !n.read).length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load notifications from Firestore.');
+      setError(toUserSafeMessage(err, 'Unable to load notifications from Firestore.'));
     } finally {
       setLoading(false);
     }
@@ -62,7 +63,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
         return next;
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update notification status.');
+      setError(toUserSafeMessage(err, 'Could not update notification status.'));
     }
   };
 
@@ -76,9 +77,10 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       }
     } catch (err) {
       setPushMessage(
-        err instanceof Error
-          ? err.message
-          : 'Browser push setup could not be completed. In-app Firestore alerts remain active.'
+        toUserSafeMessage(
+          err,
+          'Browser push setup could not be completed. In-app Firestore alerts remain active.'
+        )
       );
     }
   };

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import apiRouter, { redactSecrets } from './server/routes.ts';
+import apiRouter, { jsonBodyErrorHandler, redactSecrets } from './server/routes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -52,6 +52,7 @@ async function startServer() {
 
   // Cap JSON payload size (allows compressed base64 images up to ~3MB)
   app.use(express.json({ limit: '4mb' }));
+  app.use(jsonBodyErrorHandler);
 
   app.use('/api', apiRouter);
 

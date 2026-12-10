@@ -33,6 +33,27 @@ export interface FirestoreErrorInfo {
 }
 
 /**
+ * Builds the console diagnostic payload for Firestore failures.
+ * In production builds, user identifiers and email addresses are omitted from
+ * browser console output to avoid exposing PII in DevTools or client log collectors.
+ */
+export function formatFirestoreConsoleDiagnostic(
+  errInfo: FirestoreErrorInfo,
+  isDev: boolean
+): Record<string, unknown> {
+  if (isDev) {
+    return errInfo as unknown as Record<string, unknown>;
+  }
+  return {
+    error: errInfo.error,
+    operationType: errInfo.operationType,
+    path: errInfo.path,
+    authenticated: Boolean(errInfo.authInfo.userId),
+    emailVerified: Boolean(errInfo.authInfo.emailVerified),
+  };
+}
+
+/**
  * Logs structured Firestore operation diagnostics and rethrows a serialized
  * {@link FirestoreErrorInfo} error payload for consistent upper-layer handling.
  *
@@ -63,6 +84,10 @@ export function handleFirestoreError(
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  const isDev = Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
+  console.error(
+    'Firestore Error:',
+    JSON.stringify(formatFirestoreConsoleDiagnostic(errInfo, isDev))
+  );
   throw new Error(JSON.stringify(errInfo));
 }

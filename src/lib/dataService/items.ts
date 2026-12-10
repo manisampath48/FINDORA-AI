@@ -212,11 +212,20 @@ export async function createItemReport(
   };
 
   params.onStageChange?.('scanning_matches');
-  const matchesCreated = await runMatchingForItem(savedItem, DEFAULT_MATCH_WEIGHTS);
+  let matchesCreated = 0;
+  let aiNote: string | undefined;
+  try {
+    matchesCreated = await runMatchingForItem(savedItem, DEFAULT_MATCH_WEIGHTS);
+  } catch (err) {
+    logStructuredWarning('dataService.items.postSaveMatchScan', err, { itemId });
+    aiNote =
+      'Your report was saved, but the initial match scan could not complete. Open My Reports and click "Scan Matches" to retry.';
+  }
   return {
     item: savedItem,
     matchesCreated,
     mediaPreviewUrl: preparedMedia?.mediaPreviewUrl,
+    ...(aiNote ? { aiNote } : {}),
   };
 }
 
@@ -280,7 +289,7 @@ export async function fetchUserItemsPaginated(
  * @param maxResults - Maximum number of active reports to retrieve.
  */
 export async function fetchNearbyOpenReports(
-  maxResults = PAGINATION_LIMITS.NEARBY_OPEN_REPORTS
+  maxResults: number = PAGINATION_LIMITS.NEARBY_OPEN_REPORTS
 ): Promise<ItemRecord[]> {
   try {
     const q = query(

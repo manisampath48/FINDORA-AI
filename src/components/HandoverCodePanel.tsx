@@ -14,6 +14,7 @@ import {
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiIssueHandoverCode } from '../lib/apiClient';
 import { confirmRecoveryWithHandoverCode } from '../lib/dataService';
+import { toUserSafeMessage } from '../lib/errors';
 import type { RecoveryRecord, UserRole } from '../types/findora';
 
 interface HandoverCodePanelProps {
@@ -82,7 +83,7 @@ export const HandoverCodePanel: React.FC<HandoverCodePanelProps> = ({
       });
       setQrDataUrl(dataUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate handover code.');
+      setError(toUserSafeMessage(err, 'Unable to generate handover code.'));
     } finally {
       setBusy(false);
     }
@@ -116,7 +117,7 @@ export const HandoverCodePanel: React.FC<HandoverCodePanelProps> = ({
       setCodeInput('');
       onRecovered(updated);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Handover code verification failed.');
+      setError(toUserSafeMessage(err, 'Handover code verification failed.'));
     } finally {
       setBusy(false);
     }

@@ -132,7 +132,7 @@ export function setCached<T>(cache: Map<string, CacheEntry<T>>, key: string, val
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
-  maxRetries = GEMINI_CONFIG.MAX_JSON_RETRIES
+  maxRetries: number = GEMINI_CONFIG.MAX_JSON_RETRIES
 ): Promise<T> {
   let lastError: unknown;
   const baseDelayMs = process.env.VITEST ? 5 : 400;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEDIA_CONFIG } from '../config/appConfig.ts';
 import type { ItemCategory, NotificationEventType } from '../types/findora';
 
 export const ID_REGEX = /^[a-zA-Z0-9_-]+$/;
@@ -21,11 +22,11 @@ export const LIMITS = {
   HANDOVER_SLOT_MAX: 120,
   COORDINATION_NOTE_MAX: 500,
   CONTACT_SHARED_MAX: 200,
-  IMAGE_MAX_BYTES: 5 * 1024 * 1024, // 5 MB raw upload cap before browser compression
-  IMAGE_ALLOWED_MIME: ['image/jpeg', 'image/png', 'image/webp'] as const,
-  MEDIA_MAX_DIMENSION: 1024,
-  MEDIA_TARGET_BYTES: 200 * 1024, // ~200 KB target encoded size
-  MEDIA_MAX_ENCODED_BYTES: 500 * 1024, // 500 KB strict maximum encoded size for Firestore (< 1 MiB doc limit)
+  IMAGE_MAX_BYTES: MEDIA_CONFIG.MAX_RAW_FILE_BYTES, // 5 MB raw upload cap before browser compression
+  IMAGE_ALLOWED_MIME: MEDIA_CONFIG.ALLOWED_MIME_TYPES,
+  MEDIA_MAX_DIMENSION: MEDIA_CONFIG.MAX_DIMENSION_PX,
+  MEDIA_TARGET_BYTES: MEDIA_CONFIG.TARGET_ENCODED_BYTES, // ~200 KB target encoded size
+  MEDIA_MAX_ENCODED_BYTES: MEDIA_CONFIG.MAX_ENCODED_CHARS, // 500 KB strict maximum encoded size for Firestore (< 1 MiB doc limit)
 } as const;
 
 export const itemCategorySchema = z.enum([

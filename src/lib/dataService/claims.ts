@@ -40,6 +40,19 @@ export async function startOwnershipClaim(params: {
     });
   }
 
+  if (
+    params.match.status === 'claim_submitted' ||
+    params.match.status === 'resolved' ||
+    params.match.status === 'dismissed'
+  ) {
+    throw new AppError({
+      code: 'CLAIM_ALREADY_EXISTS',
+      category: 'conflict',
+      message: 'An ownership claim has already been submitted or closed for this match.',
+      statusCode: 409,
+    });
+  }
+
   const foundItem = await fetchItemById(params.match.foundItemId);
   if (!foundItem) {
     throw new AppError({
