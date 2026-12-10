@@ -109,8 +109,12 @@ describe('Security Hardening Verification', () => {
       for (const file of clientFiles) {
         const content = fs.readFileSync(file, 'utf-8');
         expect(content, `${file} must not import @google/genai`).not.toContain('@google/genai');
-        expect(content, `${file} must not reference HANDOVER_CODE_SECRET`).not.toContain('HANDOVER_CODE_SECRET');
-        expect(content, `${file} must not expose VITE_GEMINI_API_KEY`).not.toContain('VITE_GEMINI_API_KEY');
+        expect(content, `${file} must not reference HANDOVER_CODE_SECRET`).not.toContain(
+          'HANDOVER_CODE_SECRET'
+        );
+        expect(content, `${file} must not expose VITE_GEMINI_API_KEY`).not.toContain(
+          'VITE_GEMINI_API_KEY'
+        );
         expect(content, `${file} must not contain raw HTML sinks`).not.toMatch(
           /dangerouslySetInnerHTML|\.innerHTML\s*=|\.outerHTML\s*=|document\.write\(/
         );
@@ -150,7 +154,9 @@ describe('Security Hardening Verification', () => {
     });
 
     it('configures CSP and defense-in-depth security headers in firebase.json hosting config', () => {
-      const firebaseJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf-8')) as {
+      const firebaseJson = JSON.parse(
+        fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf-8')
+      ) as {
         hosting?: { headers?: Array<{ headers: Array<{ key: string; value: string }> }> };
       };
       const headers = firebaseJson.hosting?.headers?.[0]?.headers ?? [];
@@ -286,9 +292,15 @@ describe('Security Hardening Verification', () => {
 
     it('rejects malformed recoveryRecordId traversal strings and empty verification answers', () => {
       expect(issueHandoverSchema.safeParse({ recoveryRecordId: 'rec_123-abc' }).success).toBe(true);
-      expect(issueHandoverSchema.safeParse({ recoveryRecordId: '../users/admin' }).success).toBe(false);
+      expect(issueHandoverSchema.safeParse({ recoveryRecordId: '../users/admin' }).success).toBe(
+        false
+      );
       expect(
-        verifyHandoverSchema.safeParse({ recoveryRecordId: 'rec_123', code: 'AB12-CD34', extra: true }).success
+        verifyHandoverSchema.safeParse({
+          recoveryRecordId: 'rec_123',
+          code: 'AB12-CD34',
+          extra: true,
+        }).success
       ).toBe(false);
 
       expect(
@@ -305,7 +317,11 @@ describe('Security Hardening Verification', () => {
           itemTitle: 'Blue Backpack',
           questions: [
             { id: 'q1', prompt: 'Describe contents inside the front pocket.', topic: 'Contents' },
-            { id: 'q2', prompt: 'Describe any keychain attached to the zipper.', topic: 'Accessories' },
+            {
+              id: 'q2',
+              prompt: 'Describe any keychain attached to the zipper.',
+              topic: 'Accessories',
+            },
             { id: 'q3', prompt: 'Describe where you last placed the bag.', topic: 'Context' },
           ],
           answers: ['   ', 'Answer two', 'Answer three'],
@@ -321,8 +337,16 @@ describe('Security Hardening Verification', () => {
       const limiter = new UserRateLimiter(2, 60_000, 3);
       const t0 = 1_700_000_000_000;
 
-      expect(limiter.consume('user-a', t0)).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 });
-      expect(limiter.consume('user-a', t0 + 1000)).toEqual({ allowed: true, remaining: 0, retryAfterSeconds: 0 });
+      expect(limiter.consume('user-a', t0)).toEqual({
+        allowed: true,
+        remaining: 1,
+        retryAfterSeconds: 0,
+      });
+      expect(limiter.consume('user-a', t0 + 1000)).toEqual({
+        allowed: true,
+        remaining: 0,
+        retryAfterSeconds: 0,
+      });
 
       const blocked = limiter.consume('user-a', t0 + 2000);
       expect(blocked.allowed).toBe(false);
@@ -412,7 +436,10 @@ describe('Security Hardening Verification', () => {
     it('wraps untrusted reports and strips breakout tags in scoreMatchWithGemini and runInvestigationAgent', async () => {
       mockGenerateContent
         .mockResolvedValueOnce({
-          text: JSON.stringify({ reasoningScore: 42, explanation: 'Partial overlap; verify ownership.' }),
+          text: JSON.stringify({
+            reasoningScore: 42,
+            explanation: 'Partial overlap; verify ownership.',
+          }),
         })
         .mockResolvedValueOnce({
           text: JSON.stringify({
@@ -449,9 +476,21 @@ describe('Security Hardening Verification', () => {
         .mockResolvedValueOnce({
           text: JSON.stringify({
             questions: [
-              { id: 'q1', topic: 'Interior', prompt: 'Describe any hidden markings on the interior casing.' },
-              { id: 'q2', topic: 'Accessories', prompt: 'Describe any accessories kept inside the pouch.' },
-              { id: 'q3', topic: 'Loss Context', prompt: 'Explain the exact place where you last used the item.' },
+              {
+                id: 'q1',
+                topic: 'Interior',
+                prompt: 'Describe any hidden markings on the interior casing.',
+              },
+              {
+                id: 'q2',
+                topic: 'Accessories',
+                prompt: 'Describe any accessories kept inside the pouch.',
+              },
+              {
+                id: 'q3',
+                topic: 'Loss Context',
+                prompt: 'Explain the exact place where you last used the item.',
+              },
             ],
           }),
         })

@@ -1,91 +1,34 @@
 import React, { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  ImageOff,
-  ImagePlus,
-  Loader2,
-  Lock,
-  RotateCcw,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, Loader2, RotateCcw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import {
-  createItemReport,
-  ItemSubmissionError,
-  type ItemSubmissionStage,
-} from '../lib/dataService';
+import { createItemReport, type ItemSubmissionStage } from '../lib/dataService';
 import { verifyFirestoreReady } from '../lib/firebase';
 import { compressImageClientSide, type CompressedImageResult } from '../lib/imageCompression';
 import { reportItemFormSchema, LIMITS } from '../lib/validation';
 import { LocationPicker, type SelectedLocation } from '../components/LocationPicker';
+import { PhotoUploadSection } from '../components/report/PhotoUploadSection';
+import { PrivateDetailsSection } from '../components/report/PrivateDetailsSection';
+import { ReportSuccessView } from '../components/report/ReportSuccessView';
+import {
+  defaultDateTimeLocal,
+  getStageLabel,
+  parseSubmitError,
+  type ParsedSubmitError,
+} from '../components/report/reportErrorUtils';
 import { ITEM_CATEGORIES, type ItemCategory, type ItemRecord } from '../types/findora';
 import type { AppRoute } from '../components/AppShell';
 
-interface ReportItemPageProps {
+export interface ReportItemPageProps {
   mode: 'lost' | 'found';
   onNavigate: (route: AppRoute) => void;
   onViewReportsByType?: (filter: 'all' | 'lost' | 'found') => void;
 }
 
-interface ParsedSubmitError {
-  message: string;
-  code?: string;
-  canRetry: boolean;
-}
-
-function defaultDateTimeLocal(): string {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  const local = new Date(now.getTime() - offset * 60_000);
-  return local.toISOString().slice(0, 16);
-}
-
-function parseSubmitError(err: unknown): ParsedSubmitError {
-  if (err instanceof ItemSubmissionError) {
-    return {
-      message: err.message,
-      code: err.code,
-      canRetry: err.code !== 'UNAUTHENTICATED',
-    };
-  }
-
-  if (err instanceof Error) {
-    if (err.message.startsWith('{') && err.message.includes('"operationType"')) {
-      try {
-        const parsed = JSON.parse(err.message) as { error?: string };
-        const raw = parsed.error || 'Permission denied or network failure.';
-        if (raw.toLowerCase().includes('permission') || raw.toLowerCase().includes('insufficient')) {
-          return {
-            message:
-              'Firestore permission denied while saving your item report. Ensure you are signed in with a verified Google account and retry.',
-            code: 'firestore/permission-denied',
-            canRetry: true,
-          };
-        }
-        return {
-          message: `Firestore submission failed (${raw}). No partial records were saved.`,
-          code: 'firestore/write-failed',
-          canRetry: true,
-        };
-      } catch {
-        // Fall through to generic message
-      }
-    }
-
-    return {
-      message: err.message,
-      canRetry: true,
-    };
-  }
-
-  return {
-    message: 'Failed to submit item report. Please verify inputs and retry.',
-    canRetry: true,
-  };
-}
-
+/**
+ * Container page for submitting Lost or Found item reports with Zod validation,
+ * client-side photo compression, server-side Gemini extraction, and atomic Firestore writes.
+ */
 export const ReportItemPage: React.FC<ReportItemPageProps> = ({
   mode,
   onNavigate,
@@ -123,7 +66,6 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
     matchesCreated: number;
     mediaPreviewUrl?: string;
   } | null>(null);
-  const [confirmationImageBroken, setConfirmationImageBroken] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -178,7 +120,7 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
 
     const parsedEventMs = eventTime ? Date.parse(eventTime) : Number.NaN;
     const isoEventTime = !Number.isNaN(parsedEventMs) ? new Date(parsedEventMs).toISOString() : '';
-    const candidatePayload = {
+    const parsed = reportItemFormSchema.safeParse({
       type: mode,
       title,
       category,
@@ -192,9 +134,8 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
       distinctiveTraits,
       hiddenDetail,
       privateNotes,
-    };
+    });
 
-    const parsed = reportItemFormSchema.safeParse(candidatePayload);
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -217,7 +158,6 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
         originalLanguage: language,
         onStageChange: (nextStage) => setStage(nextStage),
       });
-      setConfirmationImageBroken(false);
       setCreatedResult(res);
     } catch (err) {
       setSubmitError(parseSubmitError(err));
@@ -232,135 +172,27 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
     void executeSubmission();
   };
 
-  const stageLabel = (() => {
-    if (!submitting) {
-      return 'Gemini attribute extraction runs securely on the server; reports and compressed photos save atomically to Firestore.';
-    }
-    switch (stage) {
-      case 'analyzing_ai':
-        return compressedImage
-          ? 'Running multimodal Gemini visual & text extraction...'
-          : 'Running text-only Gemini attribute extraction...';
-      case 'saving_firestore':
-        return compressedImage
-          ? 'Saving item report and compressed photograph to Firestore...'
-          : 'Saving item report to Firestore...';
-      case 'scanning_matches':
-        return 'Scanning opposite-type listings for potential matches...';
-      default:
-        return 'Processing report...';
-    }
-  })();
+  const stageLabel = getStageLabel(submitting, stage, Boolean(compressedImage));
 
   if (createdResult) {
-    const { item, matchesCreated, mediaPreviewUrl } = createdResult;
-
     return (
-      <div className="findora-card p-6 sm:p-8 max-w-2xl space-y-6">
-        <div className="flex items-start gap-3">
-          <span className="w-9 h-9 rounded-xl bg-surface-teal text-teal-ink flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-lg font-bold text-ink">
-              {isLost ? 'Lost item report saved' : 'Found item report saved'}
-            </h2>
-            <p className="text-sm text-muted mt-1">
-              {item.extractedAttributes.source === 'multimodal'
-                ? 'Photograph compressed and saved in Firestore, then analyzed with multimodal Gemini extraction.'
-                : 'Saved to Firestore with text-only Gemini attribute extraction.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-canvas/75 border border-border rounded-xl p-4 space-y-3 text-sm">
-          <div className="flex flex-col sm:flex-row gap-4">
-            {mediaPreviewUrl && (
-              confirmationImageBroken ? (
-                <div className="w-24 h-24 rounded-xl border border-border-strong bg-surface flex flex-col items-center justify-center text-muted text-[11px] text-center p-2 shrink-0">
-                  <ImageOff className="w-5 h-5 mb-1" aria-hidden="true" />
-                  <span>Preview unavailable</span>
-                </div>
-              ) : (
-                <img
-                  src={mediaPreviewUrl}
-                  alt={item.title}
-                  onError={() => setConfirmationImageBroken(true)}
-                  className="w-24 h-24 rounded-xl object-cover border border-border shrink-0 bg-surface"
-                />
-              )
-            )}
-            <div className="space-y-1.5 min-w-0">
-              <p className="font-semibold text-ink">{item.title}</p>
-              <p className="text-xs text-muted">{item.extractedAttributes.summary}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink pt-2 border-t border-border">
-            <span>Brand: {item.extractedAttributes.brand}</span>
-            <span>Colors: {item.extractedAttributes.colors.join(', ') || 'Unspecified'}</span>
-            <span>Shape: {item.extractedAttributes.shape}</span>
-            <span>
-              Private clue: {item.hasPrivateClue ? 'Stored securely in private subcollection' : 'None'}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-border-cool bg-surface-cool/55 p-4 text-sm text-ink">
-          {matchesCreated > 0 ? (
-            <p>
-              FINDORA AI discovered{' '}
-              <strong className="font-semibold tabular-nums">{matchesCreated}</strong> potential
-              match{matchesCreated === 1 ? '' : 'es'} with grounded evidence.
-            </p>
-          ) : (
-            <p className="text-muted">
-              No matching {isLost ? 'found' : 'lost'} listings qualified yet. Future opposite-type
-              reports will automatically be checked against this listing.
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (onViewReportsByType) {
-                onViewReportsByType(mode);
-              } else {
-                onNavigate('my-reports');
-              }
-            }}
-            className="px-4 py-2.5 rounded-xl bg-teal hover:bg-teal-hover text-ink font-semibold text-sm transition-colors shadow-xs whitespace-nowrap"
-          >
-            {isLost ? 'View in Lost Items' : 'View in Found Items'}
-          </button>
-          {matchesCreated > 0 && (
-            <button
-              type="button"
-              onClick={() => onNavigate('matches')}
-              className="px-4 py-2.5 rounded-xl bg-sidebar hover:bg-sidebar-hover text-white font-semibold text-sm transition-colors shadow-xs whitespace-nowrap"
-            >
-              Inspect Potential Matches
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setCreatedResult(null);
-              setTitle('');
-              setDescription('');
-              setDistinctiveTraits('');
-              setHiddenDetail('');
-              setPrivateNotes('');
-              setCompressedImage(null);
-            }}
-            className="px-4 py-2.5 rounded-xl bg-surface border border-border-strong hover:border-ink/40 text-ink font-medium text-sm transition-colors whitespace-nowrap"
-          >
-            File Another Report
-          </button>
-        </div>
-      </div>
+      <ReportSuccessView
+        mode={mode}
+        item={createdResult.item}
+        matchesCreated={createdResult.matchesCreated}
+        mediaPreviewUrl={createdResult.mediaPreviewUrl}
+        onNavigate={onNavigate}
+        onViewReportsByType={onViewReportsByType}
+        onReset={() => {
+          setCreatedResult(null);
+          setTitle('');
+          setDescription('');
+          setDistinctiveTraits('');
+          setHiddenDetail('');
+          setPrivateNotes('');
+          setCompressedImage(null);
+        }}
+      />
     );
   }
 
@@ -412,7 +244,6 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             </div>
           )}
 
-          {/* Item Name & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="item-title" className="block text-sm font-medium text-ink mb-1.5">
@@ -426,7 +257,9 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={
-                  isLost ? 'e.g., Matte black wireless earbuds case' : 'e.g., Silver laptop in navy sleeve'
+                  isLost
+                    ? 'e.g., Matte black wireless earbuds case'
+                    : 'e.g., Silver laptop in navy sleeve'
                 }
                 aria-invalid={Boolean(fieldErrors.title)}
                 aria-describedby={fieldErrors.title ? 'item-title-error' : undefined}
@@ -458,7 +291,6 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label htmlFor="item-description" className="block text-sm font-medium text-ink mb-1.5">
               Public Description *
@@ -493,88 +325,19 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             </div>
           </div>
 
-          {/* Clean Image Upload Component (Browser Compression + Firestore Media Storage) */}
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="block text-sm font-medium text-ink">
-                Item Photo (Optional — JPG, JPEG, PNG, or WEBP)
-              </span>
-              {firestoreMediaReady && (
-                <span className="text-xs text-teal-ink font-medium">
-                  Images are securely compressed and stored.
-                </span>
-              )}
-            </div>
+          <PhotoUploadSection
+            compressedImage={compressedImage}
+            compressing={compressing}
+            submitting={submitting}
+            firestoreMediaReady={firestoreMediaReady}
+            imageError={imageError}
+            onSelectFile={(e) => void handleImageSelect(e)}
+            onRemoveImage={() => {
+              setCompressedImage(null);
+              setSubmitError(null);
+            }}
+          />
 
-            {compressedImage ? (
-              <div className="p-4 border border-border rounded-xl bg-surface-teal/45">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <img
-                    src={compressedImage.previewUrl}
-                    alt="Selected item preview"
-                    className="w-24 h-24 rounded-xl object-cover border border-border bg-surface shrink-0"
-                  />
-                  <div className="flex-1 text-xs text-muted space-y-1 min-w-0">
-                    <p className="font-semibold text-ink truncate">{compressedImage.fileName}</p>
-                    <p className="font-mono tabular-nums">
-                      {compressedImage.width} × {compressedImage.height}px ·{' '}
-                      {Math.max(1, Math.round(compressedImage.fileSize / 1024))} KB encoded ·{' '}
-                      {compressedImage.mimeType}
-                    </p>
-                    <p className="text-muted">
-                      Compressed in your browser and ready to save with your report.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => {
-                      setCompressedImage(null);
-                      setSubmitError(null);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-strong bg-surface text-xs font-medium text-error-text hover:bg-error-bg disabled:opacity-50 transition-colors whitespace-nowrap"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    Remove photo
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <label
-                htmlFor="item-photo-input"
-                className="flex items-center justify-center gap-3 px-4 py-6 border border-dashed border-border-strong rounded-xl bg-canvas/70 hover:bg-surface-teal/40 hover:border-teal/60 focus-within:ring-2 focus-within:ring-teal cursor-pointer transition-colors"
-              >
-                <span className="w-9 h-9 rounded-xl bg-surface border border-border flex items-center justify-center text-teal-ink shrink-0">
-                  {compressing ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ImagePlus className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </span>
-                <span className="text-sm text-ink font-medium">
-                  {compressing
-                    ? 'Compressing image (~200 KB target)...'
-                    : 'Upload JPG, JPEG, PNG, or WEBP (max 5 MB original)'}
-                </span>
-                <input
-                  id="item-photo-input"
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                  onChange={(e) => void handleImageSelect(e)}
-                  aria-invalid={Boolean(imageError)}
-                  aria-describedby={imageError ? 'item-photo-error' : undefined}
-                  className="sr-only"
-                />
-              </label>
-            )}
-            {imageError && (
-              <p id="item-photo-error" role="alert" aria-live="assertive" className="text-xs text-error-text">
-                {imageError}
-              </p>
-            )}
-          </div>
-
-          {/* Date/Time & Distinctive Traits */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="event-time" className="block text-sm font-medium text-ink mb-1.5">
@@ -598,7 +361,10 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             </div>
 
             <div>
-              <label htmlFor="distinctive-traits" className="block text-sm font-medium text-ink mb-1.5">
+              <label
+                htmlFor="distinctive-traits"
+                className="block text-sm font-medium text-ink mb-1.5"
+              >
                 {isLost ? 'Distinctive Characteristics' : 'Visible Characteristics'}
               </label>
               <input
@@ -613,7 +379,6 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             </div>
           </div>
 
-          {/* Google Maps Location Picker */}
           <div className="pt-4 border-t border-border">
             <LocationPicker
               value={location}
@@ -623,61 +388,13 @@ export const ReportItemPage: React.FC<ReportItemPageProps> = ({
             />
           </div>
 
-          {/* Protected Private Details Subcollection Section */}
-          <div className="rounded-xl bg-surface-cool/55 border border-border-cool p-5 space-y-4">
-            <div className="flex items-start gap-3">
-              <span className="w-8 h-8 rounded-lg bg-surface border border-border-cool text-blue-ink flex items-center justify-center shrink-0 mt-0.5">
-                <Lock className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-sm font-semibold text-ink">
-                  {isLost
-                    ? 'Private Identifying Details (Protected)'
-                    : 'Private Hidden Detail & Custody Notes (Hidden from Public Listings)'}
-                </h3>
-                <p className="text-xs text-muted mt-0.5">
-                  Saved in a restricted subcollection readable only by you and authorized Recovery Hub
-                  staff. Never shown in public search listings.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="hidden-detail" className="block text-xs font-medium text-ink mb-1">
-                {isLost
-                  ? 'Private identifying detail (e.g., engraving, contents, lockscreen clue)'
-                  : 'Hidden detail kept secret for blind ownership verification'}
-              </label>
-              <textarea
-                id="hidden-detail"
-                rows={2}
-                maxLength={LIMITS.HIDDEN_DETAIL_MAX}
-                value={hiddenDetail}
-                onChange={(e) => setHiddenDetail(e.target.value)}
-                placeholder={
-                  isLost
-                    ? 'Optional detail only you would know about the item...'
-                    : 'Optional detail not mentioned above (e.g., initials inside lining, specific sticker, card name)...'
-                }
-                className="findora-input w-full px-3.5 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="private-notes" className="block text-xs font-medium text-ink mb-1">
-                Additional Private Notes (Optional)
-              </label>
-              <input
-                id="private-notes"
-                type="text"
-                maxLength={LIMITS.PRIVATE_NOTES_MAX}
-                value={privateNotes}
-                onChange={(e) => setPrivateNotes(e.target.value)}
-                placeholder="e.g., Currently stored safely at desk until hub drop-off"
-                className="findora-input w-full px-3.5 py-2 text-sm"
-              />
-            </div>
-          </div>
+          <PrivateDetailsSection
+            isLost={isLost}
+            hiddenDetail={hiddenDetail}
+            privateNotes={privateNotes}
+            onHiddenDetailChange={setHiddenDetail}
+            onPrivateNotesChange={setPrivateNotes}
+          />
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
             <span role="status" className="text-xs text-muted" aria-live="polite">

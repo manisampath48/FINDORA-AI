@@ -1,15 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  Building2,
-  CalendarClock,
-  CheckCircle2,
-  Loader2,
-  MapPin,
-  PackageCheck,
-  Plus,
-  ShieldCheck,
-} from 'lucide-react';
+import { AlertCircle, Building2, CalendarClock, MapPin, PackageCheck, Plus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   advanceRecoveryRecord,
@@ -20,10 +10,12 @@ import {
   fetchUserClaims,
   scheduleRecoveryHandover,
 } from '../lib/dataService';
+import { toUserSafeMessage } from '../lib/errors';
 import { findNearestHub } from '../lib/matching';
 import { hubFormSchema } from '../lib/validation';
-import { LocationPicker, type SelectedLocation } from '../components/LocationPicker';
-import { HandoverCodePanel } from '../components/HandoverCodePanel';
+import type { SelectedLocation } from '../components/LocationPicker';
+import { HubRegistrationForm } from '../components/recovery/HubRegistrationForm';
+import { RecoveryRecordCard } from '../components/recovery/RecoveryRecordCard';
 import { EmptyState, PageSkeleton } from '../components/Skeletons';
 import type { ClaimRecord, RecoveryHub, RecoveryRecord } from '../types/findora';
 
@@ -32,8 +24,12 @@ const SUGGESTED_SLOTS = [
   'Tomorrow · 2:00 PM – 4:00 PM',
   'Next Business Day · 9:00 AM – 11:00 AM',
   'Next Business Day · 4:00 PM – 6:00 PM',
-];
+] as const;
 
+/**
+ * Container page managing Recovery Hub registration, nearest-hub handover scheduling,
+ * and chain-of-custody recovery records.
+ */
 export const RecoveryHubsPage: React.FC = () => {
   const { user, isHubStaff } = useAuth();
   const [hubs, setHubs] = useState<RecoveryHub[]>([]);
@@ -44,13 +40,11 @@ export const RecoveryHubsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Schedule handover state
   const [selectedHubByClaim, setSelectedHubByClaim] = useState<Record<string, string>>({});
   const [selectedSlotByClaim, setSelectedSlotByClaim] = useState<Record<string, string>>({});
   const [coordNoteByClaim, setCoordNoteByClaim] = useState<Record<string, string>>({});
   const [contactByClaim, setContactByClaim] = useState<Record<string, string>>({});
 
-  // HubStaff create hub form
   const [showCreateHub, setShowCreateHub] = useState(false);
   const [hubName, setHubName] = useState('');
   const [hubHours, setHubHours] = useState('Mon–Sat 08:00–20:00');
@@ -83,7 +77,6 @@ export const RecoveryHubsPage: React.FC = () => {
       );
       setApprovedClaims(readyClaims);
 
-      // Resolve approximate coordinates for approved claims to recommend nearest hub
       const coordsMap: Record<string, { lat: number; lng: number }> = {};
       await Promise.all(
         readyClaims.map(async (c) => {
@@ -95,7 +88,7 @@ export const RecoveryHubsPage: React.FC = () => {
       );
       setClaimCoords(coordsMap);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load Recovery Hubs.');
+      setError(toUserSafeMessage(err, 'Unable to load Recovery Hubs.'));
     } finally {
       setLoading(false);
     }
@@ -133,7 +126,7 @@ export const RecoveryHubsPage: React.FC = () => {
       setShowCreateHub(false);
       setHubName('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to register Recovery Hub.');
+      setError(toUserSafeMessage(err, 'Unable to register Recovery Hub.'));
     } finally {
       setBusyId(null);
     }
@@ -148,7 +141,9 @@ export const RecoveryHubsPage: React.FC = () => {
     const chosenHubId = selectedHubByClaim[claim.id] || nearest?.hub.id || hubs[0]?.id;
     const hub = hubs.find((h) => h.id === chosenHubId);
     if (!hub) {
-      setError('No active Recovery Hub is registered yet. Hub staff must register a Recovery Hub first.');
+      setError(
+        'No active Recovery Hub is registered yet. Hub staff must register a Recovery Hub first.'
+      );
       return;
     }
 
@@ -167,7 +162,7 @@ export const RecoveryHubsPage: React.FC = () => {
       setRecords((prev) => [rec, ...prev]);
       setApprovedClaims((prev) => prev.filter((c) => c.id !== claim.id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not schedule handover.');
+      setError(toUserSafeMessage(err, 'Could not schedule handover.'));
     } finally {
       setBusyId(null);
     }
@@ -195,7 +190,7 @@ export const RecoveryHubsPage: React.FC = () => {
       });
       setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update recovery status.');
+      setError(toUserSafeMessage(err, 'Unable to update recovery status.'));
     } finally {
       setBusyId(null);
     }
@@ -207,11 +202,12 @@ export const RecoveryHubsPage: React.FC = () => {
     <div className="space-y-8">
       <div className="bg-gradient-to-r from-surface via-surface to-surface-cool/70 border border-border rounded-2xl shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-ink">Recovery Hubs &amp; Safe Handovers</h2>
+          <h2 className="text-lg font-bold tracking-tight text-ink">
+            Recovery Hubs &amp; Safe Handovers
+          </h2>
           <p className="text-sm text-muted mt-1 leading-relaxed">
             Coordinate verified item handovers at staffed Recovery Hubs. Items are marked{' '}
-            <strong className="text-ink">recovered</strong> only after final owner
-            confirmation.
+            <strong className="text-ink">recovered</strong> only after final owner confirmation.
           </p>
         </div>
 
@@ -238,73 +234,21 @@ export const RecoveryHubsPage: React.FC = () => {
         </div>
       )}
 
-      {/* HubStaff Hub Registration Form */}
       {isHubStaff && showCreateHub && (
-        <form
+        <HubRegistrationForm
+          hubName={hubName}
+          hubHours={hubHours}
+          hubInstructions={hubInstructions}
+          hubLocation={hubLocation}
+          submitting={busyId === 'create-hub'}
+          onNameChange={setHubName}
+          onHoursChange={setHubHours}
+          onInstructionsChange={setHubInstructions}
+          onLocationChange={setHubLocation}
           onSubmit={(e) => void handleCreateHub(e)}
-          className="findora-card p-6 space-y-4"
-        >
-          <h3 className="text-base font-semibold text-ink">Register New Recovery Hub</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="hub-name" className="block text-xs font-medium text-ink mb-1">
-                Hub Name *
-              </label>
-              <input
-                id="hub-name"
-                type="text"
-                required
-                value={hubName}
-                onChange={(e) => setHubName(e.target.value)}
-                placeholder="e.g., Central Transit Concourse Hub"
-                className="findora-input w-full px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="hub-hours" className="block text-xs font-medium text-ink mb-1">
-                Operating Hours *
-              </label>
-              <input
-                id="hub-hours"
-                type="text"
-                required
-                value={hubHours}
-                onChange={(e) => setHubHours(e.target.value)}
-                className="findora-input w-full px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="hub-instructions" className="block text-xs font-medium text-ink mb-1">
-              Handover &amp; Contact Instructions *
-            </label>
-            <input
-              id="hub-instructions"
-              type="text"
-              required
-              value={hubInstructions}
-              onChange={(e) => setHubInstructions(e.target.value)}
-              className="findora-input w-full px-3 py-2 text-sm"
-            />
-          </div>
-
-          <LocationPicker value={hubLocation} onChange={setHubLocation} label="Hub Location *" />
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={busyId === 'create-hub'}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sidebar hover:bg-sidebar-hover text-white text-xs font-semibold transition-colors shadow-xs"
-            >
-              {busyId === 'create-hub' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-              Save Recovery Hub
-            </button>
-          </div>
-        </form>
+        />
       )}
 
-      {/* Approved Claims Ready for Handover Scheduling */}
       {approvedClaims.length > 0 && (
         <section className="space-y-4">
           <h3 className="text-base font-bold tracking-tight text-ink">
@@ -313,16 +257,16 @@ export const RecoveryHubsPage: React.FC = () => {
           {approvedClaims.map((claim) => {
             const coords = claimCoords[claim.id];
             const nearest = coords ? findNearestHub(coords.lat, coords.lng, hubs) : null;
-            const currentHubId = selectedHubByClaim[claim.id] || nearest?.hub.id || hubs[0]?.id || '';
+            const currentHubId =
+              selectedHubByClaim[claim.id] || nearest?.hub.id || hubs[0]?.id || '';
 
             return (
-              <div
-                key={claim.id}
-                className="findora-card p-6 space-y-4"
-              >
+              <div key={claim.id} className="findora-card p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-muted">Ownership Approved · Ready for Hub Drop-off</p>
+                    <p className="text-xs text-muted">
+                      Ownership Approved · Ready for Hub Drop-off
+                    </p>
                     <h4 className="text-base font-bold text-ink">{claim.itemTitle}</h4>
                   </div>
                   {nearest && (
@@ -373,7 +317,10 @@ export const RecoveryHubsPage: React.FC = () => {
                         id={`slot-select-${claim.id}`}
                         value={selectedSlotByClaim[claim.id] || SUGGESTED_SLOTS[0]}
                         onChange={(e) =>
-                          setSelectedSlotByClaim((prev) => ({ ...prev, [claim.id]: e.target.value }))
+                          setSelectedSlotByClaim((prev) => ({
+                            ...prev,
+                            [claim.id]: e.target.value,
+                          }))
                         }
                         className="findora-input w-full px-3 py-2 text-sm"
                       >
@@ -443,7 +390,6 @@ export const RecoveryHubsPage: React.FC = () => {
         </section>
       )}
 
-      {/* Active & Completed Recovery Handover Records */}
       <section className="space-y-4">
         <h3 className="text-base font-bold tracking-tight text-ink">
           Handover &amp; Custody Records{' '}
@@ -460,117 +406,23 @@ export const RecoveryHubsPage: React.FC = () => {
           />
         ) : (
           <div className="space-y-4">
-            {records.map((rec) => {
-              const isClaimant = user?.uid === rec.claimantId;
-              return (
-                <article
-                  key={rec.id}
-                  className="findora-card p-6 space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
-                    <div>
-                      <p className="text-xs text-muted">
-                        Hub: <strong className="text-ink">{rec.hubName}</strong> · Slot:{' '}
-                        {rec.handoverSlot}
-                      </p>
-                      <h4 className="text-base font-bold text-ink">{rec.itemTitle}</h4>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold ${
-                        rec.status === 'recovered'
-                          ? 'bg-surface-teal border border-teal/35 text-teal-ink'
-                          : 'bg-surface-cool border border-border-cool text-blue-ink'
-                      }`}
-                    >
-                      {rec.status === 'recovered' ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <CalendarClock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      <span>Status: {rec.status.replace(/_/g, ' ')}</span>
-                    </span>
-                  </div>
-
-                  {/* Protected Coordination Instructions (Authorized participants & hubStaff only) */}
-                  <div className="bg-surface-cool/55 border border-border-cool rounded-xl p-4 text-xs space-y-1">
-                    <p className="font-semibold text-ink">
-                      Authorized Coordination Details
-                    </p>
-                    <p className="text-ink">Hub Address: {rec.hubAddress}</p>
-                    <p className="text-ink">Shared Contact: {rec.contactShared}</p>
-                    <p className="text-muted">Notes: {rec.coordinationNote}</p>
-                  </div>
-
-                  {/* Secure One-Time Handover Code & QR Panel */}
-                  {user && (
-                    <HandoverCodePanel
-                      record={rec}
-                      currentUid={user.uid}
-                      currentRole={isHubStaff ? 'hubStaff' : 'user'}
-                      onRecovered={(updated) =>
-                        setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
-                      }
-                    />
-                  )}
-
-                  {/* Role-Based Workflow Actions */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    {isHubStaff && rec.status === 'scheduled' && (
-                      <button
-                        type="button"
-                        disabled={busyId === rec.id}
-                        onClick={() => void handleAdvance(rec, 'confirm_receipt')}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sidebar hover:bg-sidebar-hover text-white text-xs font-semibold transition-colors shadow-xs whitespace-nowrap"
-                      >
-                        <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                        Hub Staff: Confirm Item Receipt
-                      </button>
-                    )}
-                    {isHubStaff && rec.status === 'received_at_hub' && (
-                      <button
-                        type="button"
-                        disabled={busyId === rec.id}
-                        onClick={() => void handleAdvance(rec, 'confirm_release')}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sidebar hover:bg-sidebar-hover text-white text-xs font-semibold transition-colors shadow-xs whitespace-nowrap"
-                      >
-                        <PackageCheck className="w-4 h-4" aria-hidden="true" />
-                        Hub Staff: Confirm Release to Owner
-                      </button>
-                    )}
-                    {isClaimant && rec.status !== 'recovered' && rec.status !== 'cancelled' && (
-                      <button
-                        type="button"
-                        disabled={busyId === rec.id}
-                        onClick={() => void handleAdvance(rec, 'confirm_recovered')}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal hover:bg-teal-hover text-ink text-xs font-semibold transition-colors shadow-xs whitespace-nowrap"
-                      >
-                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        Owner: Confirm Item Recovered
-                      </button>
-                    )}
-                  </div>
-
-                  <details className="pt-2 border-t border-border/80 text-xs text-muted">
-                    <summary className="cursor-pointer font-medium text-ink">
-                      Custody Audit History ({rec.auditTrail.length})
-                    </summary>
-                    <ul className="mt-2 space-y-1.5 pl-2">
-                      {rec.auditTrail.map((entry, idx) => (
-                        <li key={idx} className="font-mono text-[11px] tabular-nums">
-                          {new Date(entry.at).toLocaleString()} · [{entry.actorRole}] {entry.event}{' '}
-                          — {entry.note}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </article>
-              );
-            })}
+            {records.map((rec) => (
+              <RecoveryRecordCard
+                key={rec.id}
+                record={rec}
+                currentUid={user?.uid}
+                isHubStaff={isHubStaff}
+                busy={busyId === rec.id}
+                onAdvance={(record, action) => void handleAdvance(record, action)}
+                onRecovered={(updated) =>
+                  setRecords((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
+                }
+              />
+            ))}
           </div>
         )}
       </section>
 
-      {/* Active Hubs Directory (Tinted secondary section containing white cards) */}
       <section className="bg-surface-cool/70 border border-border-cool rounded-2xl shadow-card p-5 sm:p-6 space-y-4">
         <h3 className="text-base font-bold tracking-tight text-ink">
           Active Recovery Hubs{' '}

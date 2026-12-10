@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  ClaimRecord,
-  MatchRecord,
-  NotificationRecord,
-} from '../src/types/findora';
+import type { ClaimRecord, MatchRecord, NotificationRecord } from '../src/types/findora';
 
 // In-memory Firestore store simulating items, matches, claims, and notifications across two users
 const docStore = new Map<string, Record<string, unknown>>();
@@ -108,7 +104,9 @@ vi.mock('firebase/firestore', async () => {
     runTransaction: async (
       _db: unknown,
       fn: (tx: {
-        get: (ref: MockRef) => Promise<{ exists: () => boolean; data: () => Record<string, unknown> | undefined }>;
+        get: (
+          ref: MockRef
+        ) => Promise<{ exists: () => boolean; data: () => Record<string, unknown> | undefined }>;
         set: (ref: MockRef, data: Record<string, unknown>) => void;
       }) => Promise<unknown>
     ) => {
@@ -208,7 +206,8 @@ describe('Core End-to-End Recovery Flow', () => {
 
     mockApiScoreMatch.mockResolvedValueOnce({
       reasoningScore: 86,
-      explanation: 'Same brand (Sony), color (black), category (electronics), and nearby transit area.',
+      explanation:
+        'Same brand (Sony), color (black), category (electronics), and nearby transit area.',
     });
 
     const hiddenSecret = 'Red mountain sticker inside the charging lid';
@@ -217,12 +216,14 @@ describe('Core End-to-End Recovery Flow', () => {
         {
           id: 'q1',
           topic: 'interior markings',
-          prompt: 'Describe any non-standard mark, engraving, or personal customization on the interior.',
+          prompt:
+            'Describe any non-standard mark, engraving, or personal customization on the interior.',
         },
         {
           id: 'q2',
           topic: 'pairing details',
-          prompt: 'What Bluetooth device name or accessory detail is associated with these earbuds?',
+          prompt:
+            'What Bluetooth device name or accessory detail is associated with these earbuds?',
         },
         {
           id: 'q3',
@@ -245,7 +246,8 @@ describe('Core End-to-End Recovery Flow', () => {
         type: 'lost',
         title: 'Sony Matte Black Wireless Earbuds Case',
         category: 'electronics',
-        description: 'Lost my matte black Sony wireless earbuds charging case near Central Station.',
+        description:
+          'Lost my matte black Sony wireless earbuds charging case near Central Station.',
         eventTime: lostTime,
         locationArea: 'Central Station Concourse',
         exactAddress: 'Platform 3 Ticket Gate',
@@ -292,6 +294,9 @@ describe('Core End-to-End Recovery Flow', () => {
     const ownerMatches: MatchRecord[] = await fetchUserMatches('uid_owner_a');
     expect(ownerMatches).toHaveLength(1);
     const match = ownerMatches[0];
+    if (!match) {
+      throw new Error('Expected at least one match');
+    }
     expect(match.score).toBeGreaterThanOrEqual(70);
     expect(match.evidence.supporting.length).toBeGreaterThan(0);
     expect(Array.isArray(match.evidence.conflicting)).toBe(true);
@@ -301,7 +306,8 @@ describe('Core End-to-End Recovery Flow', () => {
 
     // 4. Verify BOTH Owner A and Finder B received deduplicated match_found notifications
     const ownerNotifsAfterMatch: NotificationRecord[] = await fetchUserNotifications('uid_owner_a');
-    const finderNotifsAfterMatch: NotificationRecord[] = await fetchUserNotifications('uid_finder_b');
+    const finderNotifsAfterMatch: NotificationRecord[] =
+      await fetchUserNotifications('uid_finder_b');
     expect(ownerNotifsAfterMatch.some((n) => n.eventType === 'match_found')).toBe(true);
     expect(finderNotifsAfterMatch.some((n) => n.eventType === 'match_found')).toBe(true);
 
@@ -368,10 +374,10 @@ describe('Core End-to-End Recovery Flow', () => {
 
     expect(normalized.brand).toBe('unknown');
     expect(normalized.shape).toBe('unspecified');
-    expect(normalized.colors[0].length).toBeLessThanOrEqual(40);
-    expect(normalized.materials[0].length).toBeLessThanOrEqual(60);
-    expect(normalized.marks[0].length).toBeLessThanOrEqual(100);
-    expect(normalized.keywords[0].length).toBeLessThanOrEqual(60);
+    expect((normalized.colors[0] ?? '').length).toBeLessThanOrEqual(40);
+    expect((normalized.materials[0] ?? '').length).toBeLessThanOrEqual(60);
+    expect((normalized.marks[0] ?? '').length).toBeLessThanOrEqual(100);
+    expect((normalized.keywords[0] ?? '').length).toBeLessThanOrEqual(60);
     expect(normalized.summary.length).toBeLessThanOrEqual(400);
   });
 

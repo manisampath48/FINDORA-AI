@@ -8,7 +8,7 @@ import {
 
 describe('HandoverCodeService (secure one-time handover codes)', () => {
   it('issues a 6-character formatted code and QR payload exclusively for the owner', () => {
-    let now = 1_700_000_000_000;
+    const now = 1_700_000_000_000;
     const svc = new HandoverCodeService({ secret: 'test-secret-key', nowFn: () => now });
 
     const issued = svc.issueCode({
@@ -131,7 +131,10 @@ describe('HandoverCodeService (secure one-time handover codes)', () => {
   });
 
   it('blocks owner self-verification and unauthorized third parties', () => {
-    const svc = new HandoverCodeService({ secret: 'test-secret-key', nowFn: () => 1_700_000_000_000 });
+    const svc = new HandoverCodeService({
+      secret: 'test-secret-key',
+      nowFn: () => 1_700_000_000_000,
+    });
     const issued = svc.issueCode({
       recoveryRecordId: 'rec_505',
       claimId: 'clm_505',
@@ -164,7 +167,10 @@ describe('HandoverCodeService (secure one-time handover codes)', () => {
   });
 
   it('locks code after 5 invalid guesses and invalidates old code upon re-issue', () => {
-    const svc = new HandoverCodeService({ secret: 'test-secret-key', nowFn: () => 1_700_000_000_000 });
+    const svc = new HandoverCodeService({
+      secret: 'test-secret-key',
+      nowFn: () => 1_700_000_000_000,
+    });
     const firstIssued = svc.issueCode({
       recoveryRecordId: 'rec_606',
       claimId: 'clm_606',

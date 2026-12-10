@@ -55,14 +55,11 @@ export const CaseProgressStepper: React.FC<CaseProgressStepperProps> = ({
           const isCurrent = idx === currentIdx && !isClosed;
           const label = t(meta.labelKey);
 
-          let stepClasses =
-            'bg-canvas border border-border text-muted';
+          let stepClasses = 'bg-canvas border border-border text-muted';
           if (isCurrent) {
-            stepClasses =
-              'bg-teal border border-teal text-ink font-semibold shadow-xs';
+            stepClasses = 'bg-teal border border-teal text-ink font-semibold shadow-xs';
           } else if (isCompleted) {
-            stepClasses =
-              'bg-surface-teal border border-teal/35 text-teal-ink font-semibold';
+            stepClasses = 'bg-surface-teal border border-teal/35 text-teal-ink font-semibold';
           }
 
           return (

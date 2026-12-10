@@ -12,8 +12,7 @@ export const FIREBASE_PROJECT_INFO = {
   firestoreDatabaseId: firebaseConfig.firestoreDatabaseId,
 } as const;
 
-export const app =
-  getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
@@ -47,7 +46,11 @@ export async function requestFcmToken(): Promise<{
         'Firebase Cloud Messaging setup required: configure VITE_FIREBASE_VAPID_KEY and a firebase-messaging-sw.js service worker to enable browser push notifications. In-app Firestore notifications are active.',
     };
   }
-  if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+  if (
+    typeof window === 'undefined' ||
+    !('Notification' in window) ||
+    !('serviceWorker' in navigator)
+  ) {
     return {
       status: 'unsupported',
       message: 'This browser does not support Web Push notifications.',
@@ -87,7 +90,8 @@ export async function requestFcmToken(): Promise<{
     if (!token) {
       return {
         status: 'setup_required',
-        message: 'Unable to retrieve FCM registration token. Ensure firebase-messaging-sw.js is registered.',
+        message:
+          'Unable to retrieve FCM registration token. Ensure firebase-messaging-sw.js is registered.',
       };
     }
     return {

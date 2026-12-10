@@ -43,19 +43,14 @@ export function deriveCaseStage(
   const linkedRecoveries = recoveryRecords.filter(
     (r) => r.lostItemId === item.id || r.foundItemId === item.id
   );
-  const linkedClaims = claims.filter(
-    (c) => c.lostItemId === item.id || c.foundItemId === item.id
-  );
+  const linkedClaims = claims.filter((c) => c.lostItemId === item.id || c.foundItemId === item.id);
   const linkedMatches = matches.filter(
     (m) => (m.lostItemId === item.id || m.foundItemId === item.id) && m.status !== 'dismissed'
   );
 
   const isClosed = item.status === 'closed';
 
-  if (
-    item.status === 'recovered' ||
-    linkedRecoveries.some((r) => r.status === 'recovered')
-  ) {
+  if (item.status === 'recovered' || linkedRecoveries.some((r) => r.status === 'recovered')) {
     return { stage: 'recovered', stageIndex: 4, isClosed };
   }
 
@@ -69,7 +64,9 @@ export function deriveCaseStage(
 
   if (
     item.status === 'claim_pending' ||
-    linkedClaims.some((c) => c.status === 'questions_ready' || c.status === 'submitted' || c.status === 'locked') ||
+    linkedClaims.some(
+      (c) => c.status === 'questions_ready' || c.status === 'submitted' || c.status === 'locked'
+    ) ||
     linkedMatches.some((m) => m.status === 'claim_submitted')
   ) {
     return { stage: 'verifying', stageIndex: 2, isClosed };

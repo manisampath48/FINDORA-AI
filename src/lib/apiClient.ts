@@ -7,6 +7,8 @@ import type {
   VerificationQuestion,
 } from '../types/findora';
 
+import { AppError, type ErrorCategory } from './errors';
+
 export interface ServiceHealth {
   ok: boolean;
   geminiConfigured: boolean;
@@ -15,13 +17,33 @@ export interface ServiceHealth {
   fcmConfigured: boolean;
 }
 
-export class ApiClientError extends Error {
-  public readonly code: string;
+function categoryForHttpStatus(status: number): ErrorCategory {
+  if (status === 401) return 'authentication';
+  if (status === 403) return 'authorization';
+  if (status === 404) return 'not_found';
+  if (status === 409) return 'conflict';
+  if (status === 429) return 'rate_limit';
+  if (status >= 400 && status < 500) return 'validation';
+  if (status === 503) return 'ai_service';
+  return 'internal';
+}
+
+/**
+ * Typed HTTP client error returned by authenticated backend API calls.
+ */
+export class ApiClientError extends AppError {
   public readonly status: number;
 
   constructor(code: string, message: string, status: number) {
-    super(message);
-    this.code = code;
+    super({
+      code,
+      category: categoryForHttpStatus(status),
+      message,
+      userMessage: message,
+      statusCode: status,
+      retryable: status === 429 || status >= 500,
+    });
+    this.name = 'ApiClientError';
     this.status = status;
   }
 }

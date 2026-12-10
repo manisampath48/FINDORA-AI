@@ -1,6 +1,11 @@
 import type { SupportedLanguage } from '../types/findora';
 
-export const LANGUAGE_OPTIONS: { code: SupportedLanguage; label: string; nativeLabel: string; speechLocale: string }[] = [
+export const LANGUAGE_OPTIONS: {
+  code: SupportedLanguage;
+  label: string;
+  nativeLabel: string;
+  speechLocale: string;
+}[] = [
   { code: 'en', label: 'English', nativeLabel: 'English', speechLocale: 'en-US' },
   { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी', speechLocale: 'hi-IN' },
   { code: 'te', label: 'Telugu', nativeLabel: 'తెలుగు', speechLocale: 'te-IN' },
@@ -169,7 +174,8 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<TranslationKey, string>> = 
     'impact.avgMatchTime': 'Avg. Time to Match',
     'impact.passRate': 'Verification Pass Rate',
     'search.title': 'Global Report Search',
-    'search.inputPlaceholder': 'Search by title, brand, color, neighborhood, or English-normalized traits...',
+    'search.inputPlaceholder':
+      'Search by title, brand, color, neighborhood, or English-normalized traits...',
     'search.categoryAll': 'All Categories',
     'search.dateAll': 'Any Date',
     'search.date24h': 'Last 24 Hours',
@@ -217,8 +223,7 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<TranslationKey, string>> = 
     'header.reportFound': 'मिला रिपोर्ट',
     'header.language': 'इंटरफ़ेस भाषा',
     'dashboard.welcome': 'वापसी पर स्वागत है',
-    'dashboard.subtitleUser':
-      'वास्तविक डेटा के साथ अपने केस, एआई मिलान और सत्यापित हैंडओवर को ट्रैक करें।',
+    'dashboard.subtitleUser': 'वास्तविक डेटा के साथ अपने केस, एआई मिलान और सत्यापित हैंडओवर को ट्रैक करें।',
     'dashboard.subtitleStaff':
       'हब स्टाफ़ एक्सेस सक्रिय — रिकवरी हब, कस्टडी और कोड-सत्यापित हैंडओवर प्रबंधित करें।',
     'dashboard.kpiReports': 'मेरी रिपोर्ट्स',
@@ -259,8 +264,7 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<TranslationKey, string>> = 
     'stepper.closed': 'बंद',
     'nearby.title': 'आस-पास की सक्रिय रिपोर्ट्स',
     'nearby.subtitle': 'गोपनीयता के लिए स्थान लगभग ~1.1 किमी क्षेत्र तक सीमित रखे जाते हैं।',
-    'nearby.mapFallbackNote':
-      'Google Maps Map ID कॉन्फ़िगर नहीं है — सुलभ सूची दृश्य दिखाया जा रहा है।',
+    'nearby.mapFallbackNote': 'Google Maps Map ID कॉन्फ़िगर नहीं है — सुलभ सूची दृश्य दिखाया जा रहा है।',
     'nearby.empty': 'अभी तक कोई सक्रिय रिपोर्ट दर्ज नहीं हुई है।',
     'nearby.viewMap': 'मैप दृश्य',
     'nearby.viewList': 'सूची दृश्य',
@@ -317,8 +321,7 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<TranslationKey, string>> = 
     'header.reportFound': 'దొరికినది నివేదించు',
     'header.language': 'ఇంటర్‌ఫేస్ భాష',
     'dashboard.welcome': 'తిరిగి స్వాగతం',
-    'dashboard.subtitleUser':
-      'నిజమైన డేటాతో మీ కేసులు, AI సరిపోలికలు మరియు ధృవీకరించిన హ్యాండోవర్‌లను ట్రాక్ చేయండి.',
+    'dashboard.subtitleUser': 'నిజమైన డేటాతో మీ కేసులు, AI సరిపోలికలు మరియు ధృవీకరించిన హ్యాండోవర్‌లను ట్రాక్ చేయండి.',
     'dashboard.subtitleStaff':
       'హబ్ స్టాఫ్ యాక్సెస్ సక్రియం — రికవరీ హబ్‌లు మరియు కోడ్-ధృవీకరించిన హ్యాండోవర్‌లను నిర్వహించండి.',
     'dashboard.kpiReports': 'నా నివేదికలు',
@@ -359,8 +362,7 @@ const TRANSLATIONS: Record<SupportedLanguage, Record<TranslationKey, string>> = 
     'stepper.closed': 'మూసివేయబడింది',
     'nearby.title': 'సమీపంలోని ఓపెన్ నివేదికలు',
     'nearby.subtitle': 'గోప్యత కోసం స్థానాలు ~1.1 కి.మీ పరిధికి పరిమితం చేయబడతాయి.',
-    'nearby.mapFallbackNote':
-      'Google Maps Map ID సెట్ చేయబడలేదు — అందుబాటులో ఉన్న జాబితా వీక్షణ చూపబడుతోంది.',
+    'nearby.mapFallbackNote': 'Google Maps Map ID సెట్ చేయబడలేదు — అందుబాటులో ఉన్న జాబితా వీక్షణ చూపబడుతోంది.',
     'nearby.empty': 'ఇంకా ఓపెన్ నివేదికలు ఏవీ నమోదు కాలేదు.',
     'nearby.viewMap': 'మ్యాప్ వీక్షణ',
     'nearby.viewList': 'జాబితా వీక్షణ',

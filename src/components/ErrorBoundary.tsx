@@ -12,7 +12,11 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   public static getDerivedStateFromError(error: Error): State {
     let readable = error.message || 'An unexpected error occurred.';
     try {
-      const parsed = JSON.parse(error.message) as { error?: string; operationType?: string; path?: string };
+      const parsed = JSON.parse(error.message) as {
+        error?: string;
+        operationType?: string;
+        path?: string;
+      };
       if (parsed.error && parsed.operationType) {
         readable = `Data access error during ${parsed.operationType} on ${parsed.path || 'database'}: ${parsed.error}`;
       }

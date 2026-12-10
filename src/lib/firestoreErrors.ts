@@ -1,5 +1,8 @@
 import { auth } from './firebase';
 
+/**
+ * Standardized Firestore operation types captured in diagnostic error payloads.
+ */
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
@@ -9,6 +12,9 @@ export enum OperationType {
   WRITE = 'write',
 }
 
+/**
+ * Structured Firestore error context serialized for diagnostics.
+ */
 export interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
@@ -26,6 +32,15 @@ export interface FirestoreErrorInfo {
   };
 }
 
+/**
+ * Logs structured Firestore operation diagnostics and rethrows a serialized
+ * {@link FirestoreErrorInfo} error payload for consistent upper-layer handling.
+ *
+ * @param error - Raw error thrown by the Firebase Firestore SDK.
+ * @param operationType - Firestore operation category being executed.
+ * @param path - Target Firestore document or collection path.
+ * @throws Always throws an `Error` containing serialized {@link FirestoreErrorInfo}.
+ */
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,

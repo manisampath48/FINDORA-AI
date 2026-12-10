@@ -28,7 +28,16 @@
         "title": { "type": "string", "minLength": 3, "maxLength": 120 },
         "category": {
           "type": "string",
-          "enum": ["electronics", "wallets_ids", "keys", "bags", "jewelry_watches", "clothing", "documents", "other"]
+          "enum": [
+            "electronics",
+            "wallets_ids",
+            "keys",
+            "bags",
+            "jewelry_watches",
+            "clothing",
+            "documents",
+            "other"
+          ]
         },
         "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
         "originalLanguage": { "type": "string", "enum": ["en", "hi", "te"] },
@@ -84,7 +93,17 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["itemId", "reporterId", "exactAddress", "exactLat", "exactLng", "hiddenDetail", "privateNotes", "createdAt", "updatedAt"]
+      "required": [
+        "itemId",
+        "reporterId",
+        "exactAddress",
+        "exactLat",
+        "exactLng",
+        "hiddenDetail",
+        "privateNotes",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "ItemMedia": {
       "title": "ItemMedia",
@@ -98,14 +117,7 @@
         "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "imageData",
-        "mimeType",
-        "fileName",
-        "fileSize",
-        "userId",
-        "createdAt"
-      ]
+      "required": ["imageData", "mimeType", "fileName", "fileSize", "userId", "createdAt"]
     },
     "Match": {
       "title": "Match",
@@ -125,7 +137,10 @@
         "weights": { "type": "object" },
         "evidence": { "type": "object" },
         "investigation": { "type": "object" },
-        "status": { "type": "string", "enum": ["pending", "investigating", "claim_submitted", "resolved", "dismissed"] },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "investigating", "claim_submitted", "resolved", "dismissed"]
+        },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -169,7 +184,10 @@
         "evaluationNotes": { "type": "string", "maxLength": 1000 },
         "reviewerDecision": { "type": "string", "enum": ["pending", "approved", "rejected"] },
         "reviewerNotes": { "type": "string", "maxLength": 500 },
-        "status": { "type": "string", "enum": ["questions_ready", "submitted", "locked", "approved", "rejected"] },
+        "status": {
+          "type": "string",
+          "enum": ["questions_ready", "submitted", "locked", "approved", "rejected"]
+        },
         "history": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -207,7 +225,14 @@
         "matchId": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "eventType": {
           "type": "string",
-          "enum": ["match_found", "new_claim", "claim_approved", "claim_rejected", "recovery_update", "status_change"]
+          "enum": [
+            "match_found",
+            "new_claim",
+            "claim_approved",
+            "claim_rejected",
+            "recovery_update",
+            "status_change"
+          ]
         },
         "title": { "type": "string", "maxLength": 160 },
         "body": { "type": "string", "maxLength": 500 },
@@ -217,7 +242,20 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "dedupeKey", "userId", "matchId", "eventType", "title", "body", "linkPath", "read", "cooldownUntil", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "dedupeKey",
+        "userId",
+        "matchId",
+        "eventType",
+        "title",
+        "body",
+        "linkPath",
+        "read",
+        "cooldownUntil",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "Hub": {
       "title": "Hub",
@@ -236,7 +274,19 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "name", "address", "lat", "lng", "hours", "contactInstructions", "staffEmails", "active", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "name",
+        "address",
+        "lat",
+        "lng",
+        "hours",
+        "contactInstructions",
+        "staffEmails",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "RecoveryRecord": {
       "title": "RecoveryRecord",

@@ -91,7 +91,9 @@ function usePlacesAutocompleteSuggestions(inputString: string) {
           ) {
             window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
           }
-          setError('Unable to load place suggestions. You can still pin a point directly on the map.');
+          setError(
+            'Unable to load place suggestions. You can still pin a point directly on the map.'
+          );
         });
     }, 300);
 
@@ -250,7 +252,10 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
   const mapsConfigured = isMapsConfigured();
   const mapsReady = mapsConfigured && !mapFailed;
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
-  const hasCoord = Number.isFinite(value.lat) && Number.isFinite(value.lng) && !(value.lat === 0 && value.lng === 0);
+  const hasCoord =
+    Number.isFinite(value.lat) &&
+    Number.isFinite(value.lng) &&
+    !(value.lat === 0 && value.lng === 0);
   const markerPos = hasCoord ? { lat: value.lat, lng: value.lng } : DEFAULT_CENTER;
 
   useEffect(() => {
@@ -300,13 +305,17 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
                 }}
               >
                 <MapCameraSync lat={markerPos.lat} lng={markerPos.lng} active={hasCoord} />
-                <AdvancedMarker position={markerPos} title={value.locationArea || 'Pinned location'}>
+                <AdvancedMarker
+                  position={markerPos}
+                  title={value.locationArea || 'Pinned location'}
+                >
                   <Pin background="#19BCAF" borderColor="#17243B" glyphColor="#172033" />
                 </AdvancedMarker>
               </GoogleMap>
             </div>
             <p className="text-xs text-muted">
-              Search a place above or click directly on the map to adjust the pin. Public listings only display a generalized area; exact coordinates are stored in your private details.
+              Search a place above or click directly on the map to adjust the pin. Public listings
+              only display a generalized area; exact coordinates are stored in your private details.
             </p>
           </div>
         </APIProvider>

@@ -8,7 +8,12 @@ import { categoryLabel } from '../lib/matching';
 import { parseTimestampMs } from '../lib/analytics';
 import { CaseProgressStepper, deriveCaseStage } from './CaseProgressStepper';
 import type { AppRoute } from './AppShell';
-import { ITEM_CATEGORIES, type ItemCategory, type ItemRecord, type ItemStatus } from '../types/findora';
+import {
+  ITEM_CATEGORIES,
+  type ItemCategory,
+  type ItemRecord,
+  type ItemStatus,
+} from '../types/findora';
 
 interface GlobalSearchModalProps {
   open: boolean;
@@ -255,12 +260,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         </span>
                         <span className="text-muted">{categoryLabel(item.category)}</span>
                         {isMine && (
-                          <span className="text-[11px] font-semibold text-teal-ink">Your report</span>
+                          <span className="text-[11px] font-semibold text-teal-ink">
+                            Your report
+                          </span>
                         )}
                       </div>
-                      <p className="text-sm font-semibold text-ink mt-1 truncate">
-                        {item.title}
-                      </p>
+                      <p className="text-sm font-semibold text-ink mt-1 truncate">{item.title}</p>
                       <p className="text-xs text-muted flex items-center gap-1 mt-0.5 truncate">
                         <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{item.locationArea}</span>

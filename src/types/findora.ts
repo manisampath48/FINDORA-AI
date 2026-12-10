@@ -25,27 +25,12 @@ export const ITEM_CATEGORIES: { value: ItemCategory; label: string }[] = [
   { value: 'other', label: 'Other Personal Items' },
 ];
 
-export type ItemStatus =
-  | 'open'
-  | 'matched'
-  | 'claim_pending'
-  | 'approved'
-  | 'recovered'
-  | 'closed';
+export type ItemStatus = 'open' | 'matched' | 'claim_pending' | 'approved' | 'recovered' | 'closed';
 
 export type MatchStatus =
-  | 'pending'
-  | 'investigating'
-  | 'claim_submitted'
-  | 'resolved'
-  | 'dismissed';
+  'pending' | 'investigating' | 'claim_submitted' | 'resolved' | 'dismissed';
 
-export type ClaimStatus =
-  | 'questions_ready'
-  | 'submitted'
-  | 'locked'
-  | 'approved'
-  | 'rejected';
+export type ClaimStatus = 'questions_ready' | 'submitted' | 'locked' | 'approved' | 'rejected';
 
 export type NotificationEventType =
   | 'match_found'
@@ -56,11 +41,7 @@ export type NotificationEventType =
   | 'status_change';
 
 export type RecoveryStatus =
-  | 'scheduled'
-  | 'received_at_hub'
-  | 'released_by_hub'
-  | 'recovered'
-  | 'cancelled';
+  'scheduled' | 'received_at_hub' | 'released_by_hub' | 'recovered' | 'cancelled';
 
 export interface UserProfile {
   id: string;

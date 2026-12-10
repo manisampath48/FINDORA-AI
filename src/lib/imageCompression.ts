@@ -51,7 +51,11 @@ export async function compressImageClientSide(file: File): Promise<CompressedIma
   } | null = null;
 
   outer: for (const maxSide of DIMENSION_STEPS) {
-    const { width, height } = computeTargetDimensions(imageBitmap.width, imageBitmap.height, maxSide);
+    const { width, height } = computeTargetDimensions(
+      imageBitmap.width,
+      imageBitmap.height,
+      maxSide
+    );
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;

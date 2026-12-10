@@ -21,7 +21,9 @@ describe('Firestore Security Rules Policy Verification', () => {
       firestoreRules.indexOf('match /items/{itemId}')
     );
     expect(usersSection).toContain('incoming().role == existing().role');
-    expect(usersSection).toContain("affectedKeys().hasOnly(['name', 'photoURL', 'fcmToken', 'updatedAt'])");
+    expect(usersSection).toContain(
+      "affectedKeys().hasOnly(['name', 'photoURL', 'fcmToken', 'updatedAt'])"
+    );
     expect(usersSection).not.toContain("'role'");
   });
 
@@ -52,14 +54,16 @@ describe('Firestore Security Rules Policy Verification', () => {
   it('restricts Recovery Hub custody to hubStaff and final recovered status to claimantId or verified OTP handover', () => {
     expect(firestoreRules).toContain("incoming().status == 'received_at_hub'");
     expect(firestoreRules).toContain("incoming().status == 'released_by_hub'");
-    expect(firestoreRules).toContain("existing().claimantId == request.auth.uid");
+    expect(firestoreRules).toContain('existing().claimantId == request.auth.uid');
     expect(firestoreRules).toContain("incoming().status == 'recovered'");
   });
 
   it('secures Firestore-only items/{itemId}/media/{mediaId} subcollection with exact schema, 500 KB encoded cap, and owner-only writes', () => {
     expect(firestoreRules).toContain('match /media/{mediaId}');
     expect(firestoreRules).toContain('function isValidItemMedia(data)');
-    expect(firestoreRules).toContain("'imageData', 'mimeType', 'fileName', 'fileSize', 'userId', 'createdAt'");
+    expect(firestoreRules).toContain(
+      "'imageData', 'mimeType', 'fileName', 'fileSize', 'userId', 'createdAt'"
+    );
     expect(firestoreRules).toContain('isBoundedString(data.imageData, 1, 512000)');
     expect(firestoreRules).toContain('data.fileSize <= 512000');
     expect(firestoreRules).toContain("data.mimeType in ['image/jpeg', 'image/png', 'image/webp']");

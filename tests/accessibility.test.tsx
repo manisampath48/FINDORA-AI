@@ -70,13 +70,14 @@ vi.mock('../src/lib/firebase', () => ({
   isMapsConfigured: () => false,
   getMapsMapId: () => '',
   isFcmConfigured: () => false,
-  requestFcmToken: vi.fn().mockResolvedValue({ status: 'unavailable', message: 'FCM not configured' }),
+  requestFcmToken: vi
+    .fn()
+    .mockResolvedValue({ status: 'unavailable', message: 'FCM not configured' }),
 }));
 
 vi.mock('../src/lib/apiClient', async () => {
-  const actual = await vi.importActual<typeof import('../src/lib/apiClient')>(
-    '../src/lib/apiClient'
-  );
+  const actual =
+    await vi.importActual<typeof import('../src/lib/apiClient')>('../src/lib/apiClient');
   return {
     ...actual,
     fetchServiceHealth: (...args: unknown[]) => mockFetchServiceHealth(...args),
@@ -84,9 +85,8 @@ vi.mock('../src/lib/apiClient', async () => {
 });
 
 vi.mock('../src/lib/dataService', async () => {
-  const actual = await vi.importActual<typeof import('../src/lib/dataService')>(
-    '../src/lib/dataService'
-  );
+  const actual =
+    await vi.importActual<typeof import('../src/lib/dataService')>('../src/lib/dataService');
   return {
     ...actual,
     fetchUserItemsPaginated: (...args: unknown[]) => mockFetchUserItemsPaginated(...args),
@@ -135,7 +135,9 @@ async function expectNoAxeViolations(container: HTMLElement) {
             .join('; ')}`
       )
       .join('\n');
-    throw new Error(`Expected 0 axe WCAG AA violations, found ${results.violations.length}:\n${summary}`);
+    throw new Error(
+      `Expected 0 axe WCAG AA violations, found ${results.violations.length}:\n${summary}`
+    );
   }
   expect(results.violations).toHaveLength(0);
 }
@@ -154,7 +156,7 @@ function hexToRgb(hex: string): [number, number, number] {
 }
 
 function relativeLuminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex).map((v) => {
+  const [r = 0, g = 0, b = 0] = hexToRgb(hex).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   });
@@ -174,7 +176,11 @@ function parseCssThemeTokens(cssContent: string): Record<string, string> {
   const regex = /--color-([a-z0-9-]+)\s*:\s*(#[0-9A-Fa-f]{3,6})\s*;/g;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(cssContent)) !== null) {
-    tokens[match[1]] = match[2];
+    const name = match[1];
+    const value = match[2];
+    if (name && value) {
+      tokens[name] = value;
+    }
   }
   return tokens;
 }
@@ -254,9 +260,17 @@ const sampleClaim: ClaimRecord = {
   finderId: 'uid_finder_2',
   finderName: 'Karan Mehta',
   questions: [
-    { id: 'q1', topic: 'Interior', prompt: 'Describe any stamp or card kept inside the inner sleeve.' },
+    {
+      id: 'q1',
+      topic: 'Interior',
+      prompt: 'Describe any stamp or card kept inside the inner sleeve.',
+    },
     { id: 'q2', topic: 'Markings', prompt: 'Mention any initials or emblem on the back panel.' },
-    { id: 'q3', topic: 'Context', prompt: 'Which gate or lounge were you near before noticing the loss?' },
+    {
+      id: 'q3',
+      topic: 'Context',
+      prompt: 'Which gate or lounge were you near before noticing the loss?',
+    },
   ],
   answers: [],
   attemptCount: 0,
@@ -337,7 +351,11 @@ const sampleRecovery: RecoveryRecord = {
 describe('WCAG AA Accessibility Suite (axe-core, Contrast Ratios, Keyboard & Focus)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFetchUserItemsPaginated.mockResolvedValue({ items: [sampleItem], lastDoc: null, hasMore: false });
+    mockFetchUserItemsPaginated.mockResolvedValue({
+      items: [sampleItem],
+      lastDoc: null,
+      hasMore: false,
+    });
     mockFetchUserMatches.mockResolvedValue([sampleMatch]);
     mockFetchUserClaims.mockResolvedValue([sampleClaim]);
     mockFetchUserNotifications.mockResolvedValue([sampleNotification]);
@@ -379,7 +397,9 @@ describe('WCAG AA Accessibility Suite (axe-core, Contrast Ratios, Keyboard & Foc
         </AppShell>
       );
 
-      expect((await screen.findAllByText(/Navy Leather Passport Holder/i)).length).toBeGreaterThan(0);
+      expect((await screen.findAllByText(/Navy Leather Passport Holder/i)).length).toBeGreaterThan(
+        0
+      );
       await screen.findByRole('heading', { name: /nearby\.title/i });
       expect(container.querySelectorAll('h1')).toHaveLength(1);
       expect(container.querySelector('header')).toBeInTheDocument();
@@ -548,28 +568,36 @@ describe('WCAG AA Accessibility Suite (axe-core, Contrast Ratios, Keyboard & Foc
     const tokens = parseCssThemeTokens(cssText);
 
     it('enforces >= 4.5:1 contrast across all foreground/background token pairs (including muted gray, teal, and warning)', () => {
+      const requireToken = (name: string): string => {
+        const value = tokens[name];
+        if (!value) {
+          throw new Error(`Missing required CSS color token --color-${name}`);
+        }
+        return value;
+      };
+
       const pairs: [string, string, string][] = [
-        ['ink on surface', tokens['ink'], tokens['surface']],
-        ['ink on canvas', tokens['ink'], tokens['canvas']],
-        ['ink on surface-cool', tokens['ink'], tokens['surface-cool']],
-        ['ink on surface-teal', tokens['ink'], tokens['surface-teal']],
-        ['navy ink on primary teal button', tokens['ink'], tokens['teal']],
-        ['navy ink on teal hover button', tokens['ink'], tokens['teal-hover']],
-        ['navy warning-ink on warning-bg', tokens['warning-ink'], tokens['warning-bg']],
-        ['navy warning-ink on warning amber', tokens['warning-ink'], tokens['warning']],
-        ['muted gray on surface', tokens['muted'], tokens['surface']],
-        ['muted gray on canvas', tokens['muted'], tokens['canvas']],
-        ['muted gray on surface-cool', tokens['muted'], tokens['surface-cool']],
-        ['muted gray on surface-teal', tokens['muted'], tokens['surface-teal']],
-        ['teal-ink on surface', tokens['teal-ink'], tokens['surface']],
-        ['teal-ink on surface-teal', tokens['teal-ink'], tokens['surface-teal']],
-        ['blue-ink on surface', tokens['blue-ink'], tokens['surface']],
-        ['blue-ink on surface-cool', tokens['blue-ink'], tokens['surface-cool']],
-        ['error-text on surface', tokens['error-text'], tokens['surface']],
-        ['error-text on error-bg', tokens['error-text'], tokens['error-bg']],
-        ['white text on dark header/sidebar', '#F8FAFC', tokens['sidebar']],
+        ['ink on surface', requireToken('ink'), requireToken('surface')],
+        ['ink on canvas', requireToken('ink'), requireToken('canvas')],
+        ['ink on surface-cool', requireToken('ink'), requireToken('surface-cool')],
+        ['ink on surface-teal', requireToken('ink'), requireToken('surface-teal')],
+        ['navy ink on primary teal button', requireToken('ink'), requireToken('teal')],
+        ['navy ink on teal hover button', requireToken('ink'), requireToken('teal-hover')],
+        ['navy warning-ink on warning-bg', requireToken('warning-ink'), requireToken('warning-bg')],
+        ['navy warning-ink on warning amber', requireToken('warning-ink'), requireToken('warning')],
+        ['muted gray on surface', requireToken('muted'), requireToken('surface')],
+        ['muted gray on canvas', requireToken('muted'), requireToken('canvas')],
+        ['muted gray on surface-cool', requireToken('muted'), requireToken('surface-cool')],
+        ['muted gray on surface-teal', requireToken('muted'), requireToken('surface-teal')],
+        ['teal-ink on surface', requireToken('teal-ink'), requireToken('surface')],
+        ['teal-ink on surface-teal', requireToken('teal-ink'), requireToken('surface-teal')],
+        ['blue-ink on surface', requireToken('blue-ink'), requireToken('surface')],
+        ['blue-ink on surface-cool', requireToken('blue-ink'), requireToken('surface-cool')],
+        ['error-text on surface', requireToken('error-text'), requireToken('surface')],
+        ['error-text on error-bg', requireToken('error-text'), requireToken('error-bg')],
+        ['white text on dark header/sidebar', '#F8FAFC', requireToken('sidebar')],
         ['slate-200 text on dark header input', '#E2E8F0', '#1E293B'],
-        ['teal accent on dark sidebar', tokens['teal'], tokens['sidebar']],
+        ['teal accent on dark sidebar', requireToken('teal'), requireToken('sidebar')],
       ];
 
       for (const [label, fg, bg] of pairs) {
@@ -596,7 +624,9 @@ describe('WCAG AA Accessibility Suite (axe-core, Contrast Ratios, Keyboard & Foc
               // Ignore ternary branches that keep bg-sidebar + text-white separate from bg-teal + text-ink
               const hasWhite = /\btext-white\b|\btext-\[#FFF/i.test(line);
               const hasTealOrWarning =
-                /\bbg-(?:teal|warning|warning-bg|\[#19BCAF\]|\[#14A599\]|\[#F5A623\])\b/i.test(line);
+                /\bbg-(?:teal|warning|warning-bg|\[#19BCAF\]|\[#14A599\]|\[#F5A623\])\b/i.test(
+                  line
+                );
               if (hasWhite && hasTealOrWarning && !line.includes('?')) {
                 violations.push(`${path.relative(srcDir, full)}:${idx + 1}: ${line.trim()}`);
               }

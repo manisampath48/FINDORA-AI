@@ -40,7 +40,9 @@ describe('Config Validation (Missing, Empty & Placeholder Environment Values)', 
       'XXXXXXXXXXXX',
     ];
     for (const placeholder of placeholders) {
-      expect(isValidEnvValue(placeholder, 4), `Expected "${placeholder}" to be rejected`).toBe(false);
+      expect(isValidEnvValue(placeholder, 4), `Expected "${placeholder}" to be rejected`).toBe(
+        false
+      );
     }
   });
 
@@ -72,7 +74,8 @@ describe('Config Validation (Missing, Empty & Placeholder Environment Values)', 
       GEMINI_API_KEY: 'AIzaSyValidGeminiKey9876543210',
       VITE_GOOGLE_MAPS_API_KEY: 'AIzaSyValidMapsKey9876543210',
       VITE_GOOGLE_MAPS_MAP_ID: 'b9d4c2f8e1a2',
-      VITE_FIREBASE_VAPID_KEY: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+      VITE_FIREBASE_VAPID_KEY:
+        'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
     });
     expect(validSummary.geminiConfigured).toBe(true);
     expect(validSummary.mapsConfigured).toBe(true);

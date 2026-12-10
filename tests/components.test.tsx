@@ -42,9 +42,8 @@ vi.mock('../src/lib/firebase', () => ({
 }));
 
 vi.mock('../src/lib/dataService', async () => {
-  const actual = await vi.importActual<typeof import('../src/lib/dataService')>(
-    '../src/lib/dataService'
-  );
+  const actual =
+    await vi.importActual<typeof import('../src/lib/dataService')>('../src/lib/dataService');
   return {
     ...actual,
     createItemReport: (...args: unknown[]) => mockCreateItemReport(...args),
@@ -74,8 +73,16 @@ function makeClaim(overrides: Partial<ClaimRecord> = {}): ClaimRecord {
     finderName: 'Rohan Finder',
     questions: [
       { id: 'q1', topic: 'Interior Detail', prompt: 'Describe any mark inside the charging case.' },
-      { id: 'q2', topic: 'Device Name', prompt: 'What Bluetooth pairing name appears on connection?' },
-      { id: 'q3', topic: 'Location Context', prompt: 'Where exactly did you last use the earbuds?' },
+      {
+        id: 'q2',
+        topic: 'Device Name',
+        prompt: 'What Bluetooth pairing name appears on connection?',
+      },
+      {
+        id: 'q3',
+        topic: 'Location Context',
+        prompt: 'Where exactly did you last use the earbuds?',
+      },
     ],
     answers: [],
     attemptCount: 2,
@@ -108,7 +115,9 @@ describe('UI Components (ReportForm, ProtectedRoute, EvidencePanel, Verification
 
       fireEvent.click(screen.getByRole('button', { name: /Submit Lost Report/i }));
 
-      expect(await screen.findByText(/Item name must be at least 3 characters/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Item name must be at least 3 characters/i)
+      ).toBeInTheDocument();
       expect(screen.getByText(/Description must be at least 10 characters/i)).toBeInTheDocument();
       expect(screen.getByText(/General location area is required/i)).toBeInTheDocument();
       expect(mockCreateItemReport).not.toHaveBeenCalled();
@@ -167,7 +176,9 @@ describe('UI Components (ReportForm, ProtectedRoute, EvidencePanel, Verification
 
       await waitFor(() => expect(mockCreateItemReport).toHaveBeenCalledTimes(1));
       expect(await screen.findByText(/Lost item report saved/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Inspect Potential Matches/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Inspect Potential Matches/i })
+      ).toBeInTheDocument();
     });
   });
 
@@ -305,9 +316,7 @@ describe('UI Components (ReportForm, ProtectedRoute, EvidencePanel, Verification
       await waitFor(() => expect(mockSubmitClaimAnswers).toHaveBeenCalledTimes(1));
 
       expect(await screen.findByText(/Locked \(3\/3 Attempts\)/i)).toBeInTheDocument();
-      expect(
-        screen.getByText(/Maximum 3 verification attempts reached/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Maximum 3 verification attempts reached/i)).toBeInTheDocument();
       expect(
         screen.queryByRole('button', { name: /Submit Verification Answers/i })
       ).not.toBeInTheDocument();

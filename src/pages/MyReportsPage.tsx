@@ -130,7 +130,9 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
       const details = await fetchPrivateItemDetails(itemId);
       setPrivateMap((prev) => ({ ...prev, [itemId]: details }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load private details for this report.');
+      setError(
+        err instanceof Error ? err.message : 'Unable to load private details for this report.'
+      );
     }
   };
 
@@ -192,9 +194,7 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
               aria-pressed={filter === tab}
               onClick={() => setFilter(tab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors whitespace-nowrap ${
-                filter === tab
-                  ? 'bg-sidebar text-white'
-                  : 'text-muted hover:text-ink'
+                filter === tab ? 'bg-sidebar text-white' : 'text-muted hover:text-ink'
               }`}
             >
               {tab === 'all' ? 'All Reports' : `${tab} Items`}
@@ -272,14 +272,11 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
             const displayImageSrc = showPhotoSlot ? photoMap[item.id] : undefined;
 
             return (
-              <article
-                key={item.id}
-                className="findora-card p-5 sm:p-6 space-y-4"
-              >
+              <article key={item.id} className="findora-card p-5 sm:p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row gap-4 justify-between">
                   <div className="flex gap-4 min-w-0">
-                    {showPhotoSlot && (
-                      brokenImages[item.id] || displayImageSrc === null ? (
+                    {showPhotoSlot &&
+                      (brokenImages[item.id] || displayImageSrc === null ? (
                         <div className="w-20 h-20 rounded-xl border border-border bg-canvas flex flex-col items-center justify-center text-muted text-[10px] text-center p-1.5 shrink-0">
                           <ImageOff className="w-4 h-4 mb-1" aria-hidden="true" />
                           <span>Photo unavailable</span>
@@ -287,7 +284,9 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
                       ) : displayImageSrc ? (
                         <button
                           type="button"
-                          onClick={() => setPreviewModal({ title: item.title, src: displayImageSrc })}
+                          onClick={() =>
+                            setPreviewModal({ title: item.title, src: displayImageSrc })
+                          }
                           className="shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal"
                           aria-label={`Enlarge photo for ${item.title}`}
                         >
@@ -305,14 +304,11 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
                         <div className="w-20 h-20 rounded-xl border border-border bg-canvas flex items-center justify-center shrink-0">
                           <Loader2 className="w-4 h-4 animate-spin text-muted" aria-hidden="true" />
                         </div>
-                      )
-                    )}
+                      ))}
                     <div className="min-w-0 space-y-1">
                       <p className="text-xs text-muted">
-                        <span className="font-semibold text-ink uppercase">
-                          {item.type}
-                        </span>{' '}
-                        · {categoryLabel(item.category)} · {item.locationArea} · Status:{' '}
+                        <span className="font-semibold text-ink uppercase">{item.type}</span> ·{' '}
+                        {categoryLabel(item.category)} · {item.locationArea} · Status:{' '}
                         <span className="font-semibold text-teal-ink">
                           {item.status.replace('_', ' ')}
                         </span>
@@ -325,7 +321,11 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
                   <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0">
                     <button
                       type="button"
-                      disabled={busyId === item.id || item.status === 'closed' || item.status === 'recovered'}
+                      disabled={
+                        busyId === item.id ||
+                        item.status === 'closed' ||
+                        item.status === 'recovered'
+                      }
                       onClick={() => void handleScanMatches(item)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal hover:bg-teal-hover disabled:opacity-50 text-ink text-xs font-semibold transition-colors shadow-xs whitespace-nowrap"
                     >
@@ -353,7 +353,8 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
                 {/* Extracted Attributes Summary */}
                 <div className="pt-3 border-t border-border/80 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
                   <span>
-                    Analysis: <strong className="text-ink">{item.extractedAttributes.source}</strong>
+                    Analysis:{' '}
+                    <strong className="text-ink">{item.extractedAttributes.source}</strong>
                   </span>
                   <span>
                     Brand: <strong className="text-ink">{item.extractedAttributes.brand}</strong>
@@ -391,7 +392,9 @@ export const MyReportsPage: React.FC<MyReportsPageProps> = ({
                       <p className="font-semibold text-ink">
                         Protected Private Record (Visible only to you &amp; authorized staff)
                       </p>
-                      <p className="text-ink">Exact address: {priv.exactAddress || 'Not specified'}</p>
+                      <p className="text-ink">
+                        Exact address: {priv.exactAddress || 'Not specified'}
+                      </p>
                       <p className="text-ink">
                         Hidden detail: {priv.hiddenDetail || 'No hidden detail recorded'}
                       </p>

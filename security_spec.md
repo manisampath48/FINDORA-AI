@@ -1,6 +1,7 @@
 # FINDORA AI — Security Specification & Threat Model
 
 ## 1. Core Data Invariants
+
 1. **Identity & RBAC (`users/{uid}`)**: A user can only create their own document (`id == request.auth.uid`) with `role == 'user'`. Self-assignment of `hubStaff` is strictly forbidden. Only the bootstrapped admin can update roles.
 2. **Private Clue Isolation (`items/{itemId}/private/{detailId}`)**: Exact addresses, exact GPS coordinates, and hidden verification clues live exclusively inside the `private` subcollection. Read/write access requires checking the parent `/items/{itemId}` document's `reporterId == request.auth.uid` (Master Gate) or `isHubStaff()`.
 3. **Public Item Integrity (`items/{itemId}`)**: Every item has immutable `id`, `reporterId`, `type`, and `createdAt == request.time`. Terminal states (`recovered`, `closed`) cannot be reopened by non-admins.
@@ -17,6 +18,7 @@
    - Only `claimantId` (verified owner) can confirm final `recovered` status.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
+
 1. **Privilege Escalation**: Creating `/users/attacker` with `{ role: "hubStaff" }`.
 2. **Role Tampering**: Updating `/users/uid` with `{ role: "hubStaff" }`.
 3. **Shadow Field Injection**: Creating `/items/itm_1` with extra ghost field `{ isVerified: true }`.

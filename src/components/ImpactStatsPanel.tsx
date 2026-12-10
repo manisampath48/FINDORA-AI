@@ -79,10 +79,7 @@ export const ImpactStatsPanel: React.FC<ImpactStatsPanelProps> = ({ stats }) => 
               : 'bg-surface-cool text-blue-ink';
 
           return (
-            <div
-              key={card.id}
-              className="findora-card p-5 space-y-3"
-            >
+            <div key={card.id} className="findora-card p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-muted">{card.label}</span>
                 <span

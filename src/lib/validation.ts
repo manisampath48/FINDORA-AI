@@ -50,14 +50,20 @@ export const reportItemFormSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(LIMITS.DESCRIPTION_MIN, `Description must be at least ${LIMITS.DESCRIPTION_MIN} characters.`)
+    .min(
+      LIMITS.DESCRIPTION_MIN,
+      `Description must be at least ${LIMITS.DESCRIPTION_MIN} characters.`
+    )
     .max(LIMITS.DESCRIPTION_MAX, `Description cannot exceed ${LIMITS.DESCRIPTION_MAX} characters.`),
   eventTime: z
     .string()
     .trim()
     .min(1, 'Date and time is required.')
     .refine((val) => !Number.isNaN(Date.parse(val)), 'Please enter a valid date and time.')
-    .refine((val) => Date.parse(val) <= Date.now() + 5 * 60 * 1000, 'Date and time cannot be in the future.'),
+    .refine(
+      (val) => Date.parse(val) <= Date.now() + 5 * 60 * 1000,
+      'Date and time cannot be in the future.'
+    ),
   locationArea: z
     .string()
     .trim()
@@ -66,7 +72,10 @@ export const reportItemFormSchema = z.object({
   exactAddress: z
     .string()
     .trim()
-    .max(LIMITS.EXACT_ADDRESS_MAX, `Exact address cannot exceed ${LIMITS.EXACT_ADDRESS_MAX} characters.`),
+    .max(
+      LIMITS.EXACT_ADDRESS_MAX,
+      `Exact address cannot exceed ${LIMITS.EXACT_ADDRESS_MAX} characters.`
+    ),
   lat: z.number().min(-90, 'Invalid latitude').max(90, 'Invalid latitude'),
   lng: z.number().min(-180, 'Invalid longitude').max(180, 'Invalid longitude'),
   placeId: z.string().trim().max(256).optional(),
@@ -77,11 +86,17 @@ export const reportItemFormSchema = z.object({
   hiddenDetail: z
     .string()
     .trim()
-    .max(LIMITS.HIDDEN_DETAIL_MAX, `Private identifying detail cannot exceed ${LIMITS.HIDDEN_DETAIL_MAX} characters.`),
+    .max(
+      LIMITS.HIDDEN_DETAIL_MAX,
+      `Private identifying detail cannot exceed ${LIMITS.HIDDEN_DETAIL_MAX} characters.`
+    ),
   privateNotes: z
     .string()
     .trim()
-    .max(LIMITS.PRIVATE_NOTES_MAX, `Private notes cannot exceed ${LIMITS.PRIVATE_NOTES_MAX} characters.`),
+    .max(
+      LIMITS.PRIVATE_NOTES_MAX,
+      `Private notes cannot exceed ${LIMITS.PRIVATE_NOTES_MAX} characters.`
+    ),
 });
 
 export type ReportItemFormValues = z.infer<typeof reportItemFormSchema>;
@@ -115,7 +130,10 @@ export function validateImageUpload(file: File): { valid: boolean; error?: strin
   );
   const extAllowed = !file.name || ALLOWED_IMAGE_EXTENSIONS.test(file.name);
   if (!mimeAllowed || !extAllowed) {
-    return { valid: false, error: 'Unsupported image format. Please choose a JPG, JPEG, PNG, or WEBP file.' };
+    return {
+      valid: false,
+      error: 'Unsupported image format. Please choose a JPG, JPEG, PNG, or WEBP file.',
+    };
   }
   if (file.size <= 0) {
     return { valid: false, error: 'Selected image file is empty.' };
@@ -177,11 +195,7 @@ export function validateFirestoreMedia(payload: {
   }
 
   const decodedBytes = estimateBase64ByteSize(base64);
-  if (
-    !Number.isFinite(payload.fileSize) ||
-    payload.fileSize <= 0 ||
-    decodedBytes <= 0
-  ) {
+  if (!Number.isFinite(payload.fileSize) || payload.fileSize <= 0 || decodedBytes <= 0) {
     return {
       valid: false,
       error: 'Compressed image is empty. Please choose another photograph.',

@@ -40,8 +40,9 @@ export function useFocusTrap(options: {
         initialFocusRef.current.focus();
       } else {
         const focusables = getFocusable();
-        if (focusables.length > 0) {
-          focusables[0].focus();
+        const firstFocusable = focusables[0];
+        if (firstFocusable) {
+          firstFocusable.focus();
         } else {
           containerRef.current?.focus();
         }
@@ -57,13 +58,13 @@ export function useFocusTrap(options: {
 
       if (e.key !== 'Tab') return;
       const focusables = getFocusable();
-      if (focusables.length === 0) {
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!first || !last) {
         e.preventDefault();
         return;
       }
 
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
       const activeEl = document.activeElement;
 
       if (e.shiftKey) {

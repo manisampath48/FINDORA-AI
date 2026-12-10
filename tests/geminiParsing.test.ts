@@ -196,14 +196,12 @@ describe('Gemini Response Parsing, Retries & Zero-Leak Regeneration', () => {
     };
 
     it('parses valid match score, clamps bounds, and retries invalid JSON once', async () => {
-      mockGenerateContent
-        .mockResolvedValueOnce({ text: '{bad' })
-        .mockResolvedValueOnce({
-          text: JSON.stringify({
-            reasoningScore: 140,
-            explanation: 'Same brand and color; ownership still requires verification.',
-          }),
-        });
+      mockGenerateContent.mockResolvedValueOnce({ text: '{bad' }).mockResolvedValueOnce({
+        text: JSON.stringify({
+          reasoningScore: 140,
+          explanation: 'Same brand and color; ownership still requires verification.',
+        }),
+      });
 
       const res = await scoreMatchWithGemini(baseSummary, baseSummary);
       expect(mockGenerateContent).toHaveBeenCalledTimes(2);
@@ -246,12 +244,14 @@ describe('Gemini Response Parsing, Retries & Zero-Leak Regeneration', () => {
               {
                 id: 'q1',
                 topic: 'Interior Detail',
-                prompt: 'Describe any decals, engravings, or customizations found under the casing.',
+                prompt:
+                  'Describe any decals, engravings, or customizations found under the casing.',
               },
               {
                 id: 'q2',
                 topic: 'Identifiers',
-                prompt: 'Provide any unique identifier, number, or inscription present on the device.',
+                prompt:
+                  'Provide any unique identifier, number, or inscription present on the device.',
               },
               {
                 id: 'q3',

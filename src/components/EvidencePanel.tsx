@@ -32,15 +32,16 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       {/* Weighted Breakdown Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Attribute Similarity', value: breakdown.similarity, weight: weights.similarity },
+          {
+            label: 'Attribute Similarity',
+            value: breakdown.similarity,
+            weight: weights.similarity,
+          },
           { label: 'Gemini Reasoning', value: breakdown.reasoning, weight: weights.reasoning },
           { label: 'Location Proximity', value: breakdown.distance, weight: weights.distance },
           { label: 'Time Compatibility', value: breakdown.time, weight: weights.time },
         ].map((metric) => (
-          <div
-            key={metric.label}
-            className="border border-border rounded-xl p-3.5 bg-canvas/55"
-          >
+          <div key={metric.label} className="border border-border rounded-xl p-3.5 bg-canvas/55">
             <p className="text-xs font-medium text-muted">{metric.label}</p>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-lg font-bold text-ink tabular-nums">

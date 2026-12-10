@@ -9,11 +9,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  fetchUserMatches,
-  runMatchInvestigation,
-  startOwnershipClaim,
-} from '../lib/dataService';
+import { fetchUserMatches, runMatchInvestigation, startOwnershipClaim } from '../lib/dataService';
 import { DEFAULT_MATCH_WEIGHTS } from '../lib/matching';
 import { EvidencePanel } from '../components/EvidencePanel';
 import { EmptyState, PageSkeleton } from '../components/Skeletons';
@@ -120,7 +116,9 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-surface via-surface to-surface-cool/70 border border-border rounded-2xl shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-ink">Candidate Matches &amp; Evidence</h2>
+          <h2 className="text-lg font-bold tracking-tight text-ink">
+            Candidate Matches &amp; Evidence
+          </h2>
           <p className="text-sm text-muted mt-1 leading-relaxed">
             Every match shows grounded supporting, conflicting, and missing signals. Run the
             Investigation Agent before initiating blind ownership verification.
@@ -236,15 +234,15 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
                 match.status !== 'dismissed';
 
               return (
-                <article
-                  key={match.id}
-                  className="findora-card p-6 space-y-5"
-                >
+                <article key={match.id} className="findora-card p-6 space-y-5">
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-border pb-4">
                     <div className="space-y-1">
                       <p className="text-xs text-muted">
-                        {isLostOwner ? 'Your Lost Report ↔ Found Listing' : 'Lost Listing ↔ Your Found Report'}{' '}
-                        · Status: <strong className="text-ink">{match.status.replace('_', ' ')}</strong>
+                        {isLostOwner
+                          ? 'Your Lost Report ↔ Found Listing'
+                          : 'Lost Listing ↔ Your Found Report'}{' '}
+                        · Status:{' '}
+                        <strong className="text-ink">{match.status.replace('_', ' ')}</strong>
                       </p>
                       <h3 className="text-base sm:text-lg font-bold text-ink">
                         {match.lostItemTitle}{' '}
@@ -255,7 +253,9 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
 
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="px-4 py-2 rounded-xl bg-surface-teal border border-teal/35 text-ink text-center">
-                        <p className="text-[11px] font-semibold text-teal-ink leading-none">Match Score</p>
+                        <p className="text-[11px] font-semibold text-teal-ink leading-none">
+                          Match Score
+                        </p>
                         <p className="text-lg font-bold font-mono tabular-nums leading-tight mt-0.5">
                           {preview.score}%
                         </p>
@@ -308,7 +308,9 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
                           <p className="font-semibold text-ink mb-1.5">Matching Traits</p>
                           <ul className="space-y-1 text-ink">
                             {match.investigation.matchingTraits.length > 0 ? (
-                              match.investigation.matchingTraits.map((t, i) => <li key={i}>• {t}</li>)
+                              match.investigation.matchingTraits.map((t, i) => (
+                                <li key={i}>• {t}</li>
+                              ))
                             ) : (
                               <li className="text-muted">None enumerated</li>
                             )}
@@ -318,7 +320,9 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
                           <p className="font-semibold text-error-text mb-1.5">Conflicting Traits</p>
                           <ul className="space-y-1 text-error-text">
                             {match.investigation.conflictingTraits.length > 0 ? (
-                              match.investigation.conflictingTraits.map((t, i) => <li key={i}>• {t}</li>)
+                              match.investigation.conflictingTraits.map((t, i) => (
+                                <li key={i}>• {t}</li>
+                              ))
                             ) : (
                               <li className="text-muted">No direct conflicts flagged</li>
                             )}
@@ -345,7 +349,9 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
                       ) : (
                         <Bot className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
-                      {match.investigation ? 'Re-run Investigation Agent' : 'Run Investigation Agent'}
+                      {match.investigation
+                        ? 'Re-run Investigation Agent'
+                        : 'Run Investigation Agent'}
                     </button>
 
                     {canClaim ? (
@@ -371,9 +377,7 @@ export const MatchesPage: React.FC<MatchesPageProps> = ({ onNavigate }) => {
                         This match has been resolved.
                       </span>
                     ) : match.status === 'dismissed' ? (
-                      <span className="text-xs text-muted">
-                        This match was dismissed.
-                      </span>
+                      <span className="text-xs text-muted">This match was dismissed.</span>
                     ) : (
                       <span className="text-xs text-muted">
                         Only the lost-item reporter can initiate an ownership claim.

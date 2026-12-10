@@ -90,10 +90,7 @@ export const GettingStartedChecklist: React.FC<GettingStartedChecklistProps> = (
         aria-label={`${completedCount} of ${steps.length} getting started steps completed`}
         className="w-full h-2 rounded-full bg-slate-200 overflow-hidden"
       >
-        <div
-          className="h-full bg-[#22C7B8] transition-all"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full bg-[#22C7B8] transition-all" style={{ width: `${pct}%` }} />
       </div>
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

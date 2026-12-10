@@ -81,7 +81,7 @@ export function normalizeHandoverInput(rawInput: string): {
   const trimmed = rawInput.trim();
   // Support scanning/pasting full QR payload: findora:handover:<recoveryRecordId>:<CODE>
   const qrMatch = /^findora:handover:([a-zA-Z0-9_-]+):([a-zA-Z0-9-]+)$/i.exec(trimmed);
-  if (qrMatch) {
+  if (qrMatch && qrMatch[1] && qrMatch[2]) {
     return {
       embeddedRecordId: qrMatch[1],
       code: qrMatch[2].replace(/[^a-zA-Z0-9]/g, '').toUpperCase(),
@@ -117,9 +117,7 @@ export class HandoverCodeService {
         '[FINDORA] HANDOVER_CODE_SECRET is not set in production; using an ephemeral per-process key. Set a persistent 32+ byte HANDOVER_CODE_SECRET for multi-instance or restart-safe handover codes.'
       );
     }
-    this.secret = envSecret
-      ? Buffer.from(envSecret, 'utf8')
-      : crypto.randomBytes(32);
+    this.secret = envSecret ? Buffer.from(envSecret, 'utf8') : crypto.randomBytes(32);
     this.nowFn = options?.nowFn ?? (() => Date.now());
   }
 
@@ -127,7 +125,8 @@ export class HandoverCodeService {
     const bytes = crypto.randomBytes(CODE_LENGTH);
     let out = '';
     for (let i = 0; i < CODE_LENGTH; i++) {
-      out += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+      const byteVal = bytes[i] ?? 0;
+      out += CODE_ALPHABET[byteVal % CODE_ALPHABET.length] ?? 'A';
     }
     return out;
   }
@@ -192,7 +191,8 @@ export class HandoverCodeService {
       return {
         ok: false,
         error: 'CODE_NOT_FOUND',
-        message: 'No active handover code exists for this recovery record. Ask the owner to generate a new code.',
+        message:
+          'No active handover code exists for this recovery record. Ask the owner to generate a new code.',
       };
     }
 
@@ -200,17 +200,18 @@ export class HandoverCodeService {
       return {
         ok: false,
         error: 'SELF_VERIFICATION_FORBIDDEN',
-        message: 'The item owner cannot redeem their own handover code. The finder or hub staff must enter it.',
+        message:
+          'The item owner cannot redeem their own handover code. The finder or hub staff must enter it.',
       };
     }
 
-    const authorizedVerifier =
-      params.verifierUid === record.finderUid || params.isVerifierHubStaff;
+    const authorizedVerifier = params.verifierUid === record.finderUid || params.isVerifierHubStaff;
     if (!authorizedVerifier) {
       return {
         ok: false,
         error: 'UNAUTHORIZED_VERIFIER',
-        message: 'Only the item finder or authorized Recovery Hub staff can verify this handover code.',
+        message:
+          'Only the item finder or authorized Recovery Hub staff can verify this handover code.',
       };
     }
 
@@ -241,10 +242,7 @@ export class HandoverCodeService {
     }
 
     const parsed = normalizeHandoverInput(params.rawInput);
-    if (
-      parsed.embeddedRecordId &&
-      parsed.embeddedRecordId !== params.recoveryRecordId
-    ) {
+    if (parsed.embeddedRecordId && parsed.embeddedRecordId !== params.recoveryRecordId) {
       record.failedAttempts += 1;
       return {
         ok: false,
@@ -266,8 +264,7 @@ export class HandoverCodeService {
     const expectedBuf = Buffer.from(record.codeHash, 'hex');
     const actualBuf = Buffer.from(candidateHash, 'hex');
     const isMatch =
-      expectedBuf.length === actualBuf.length &&
-      crypto.timingSafeEqual(expectedBuf, actualBuf);
+      expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
 
     if (!isMatch) {
       record.failedAttempts += 1;
@@ -276,7 +273,8 @@ export class HandoverCodeService {
         return {
           ok: false,
           error: 'CODE_LOCKED',
-          message: 'Maximum invalid attempts reached. Ask the owner to generate a fresh handover code.',
+          message:
+            'Maximum invalid attempts reached. Ask the owner to generate a fresh handover code.',
           attemptsRemaining: 0,
         };
       }
@@ -313,7 +311,8 @@ export class HandoverCodeService {
     if (!rec) {
       return { hasActiveCode: false, expiresAt: null, used: false };
     }
-    const active = !rec.used && this.nowFn() <= rec.expiresAt && rec.failedAttempts < MAX_FAILED_ATTEMPTS;
+    const active =
+      !rec.used && this.nowFn() <= rec.expiresAt && rec.failedAttempts < MAX_FAILED_ATTEMPTS;
     return {
       hasActiveCode: active,
       expiresAt: rec.expiresAt,

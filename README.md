@@ -8,7 +8,7 @@ FINDORA AI is a full-stack lost-and-found recovery platform powered by Google Si
 
 Traditional lost-and-found boards suffer from three recurring failures:
 
-1. **Inconsistent descriptions & missing photos**: Owners describe a *"navy leather rucksack"* while finders log a *"dark blue backpack"*, and many lost reports have no photo at all.
+1. **Inconsistent descriptions & missing photos**: Owners describe a _"navy leather rucksack"_ while finders log a _"dark blue backpack"_, and many lost reports have no photo at all.
 2. **Public detail leakage**: Posting distinguishing details publicly enables opportunistic impersonators to claim items they do not own.
 3. **Unsafe, unverified handovers**: Meeting strangers without structured ownership proof or chain-of-custody logs exposes both parties to fraud and safety risks.
 
@@ -68,13 +68,13 @@ Traditional lost-and-found boards suffer from three recurring failures:
 
 All Gemini calls execute exclusively on the Express backend after verifying the caller's Firebase ID token and applying per-user sliding-window rate limits (30 req/min on `/api/ai/*`, 20 req/min on `/api/handover/*`):
 
-| Endpoint | Purpose |
-| :--- | :--- |
-| `POST /api/ai/extract-attributes` | Extracts structured traits (`category`, `colors`, `brand`, `shape`, `materials`, `marks`, `keywords`, `summary`, `detectedLanguage`) from text and optional compressed base64 image. Includes 15-minute server-side content hash caching. |
-| `POST /api/ai/score-match` | Computes semantic reasoning score (`0–100`) and concise explanation comparing a lost item and a candidate found item. |
-| `POST /api/ai/investigate` | Runs the Investigation Agent to list matching/conflicting traits and recommend `auto_verify`, `human_review`, or `reject` (advisory only). |
-| `POST /api/ai/verification-questions` | Generates 3 open-ended ownership verification questions grounded in private clues and runs automated leak detection (`server/leakGuard.ts`) with retry and safe fallback if any secret token or yes/no pattern leaks. |
-| `POST /api/ai/evaluate-answers` | Summarizes claimant answers for the human reviewer, flags prompt-injection attempts, and never approves claims automatically. |
+| Endpoint                              | Purpose                                                                                                                                                                                                                                   |
+| :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/ai/extract-attributes`     | Extracts structured traits (`category`, `colors`, `brand`, `shape`, `materials`, `marks`, `keywords`, `summary`, `detectedLanguage`) from text and optional compressed base64 image. Includes 15-minute server-side content hash caching. |
+| `POST /api/ai/score-match`            | Computes semantic reasoning score (`0–100`) and concise explanation comparing a lost item and a candidate found item.                                                                                                                     |
+| `POST /api/ai/investigate`            | Runs the Investigation Agent to list matching/conflicting traits and recommend `auto_verify`, `human_review`, or `reject` (advisory only).                                                                                                |
+| `POST /api/ai/verification-questions` | Generates 3 open-ended ownership verification questions grounded in private clues and runs automated leak detection (`server/leakGuard.ts`) with retry and safe fallback if any secret token or yes/no pattern leaks.                     |
+| `POST /api/ai/evaluate-answers`       | Summarizes claimant answers for the human reviewer, flags prompt-injection attempts, and never approves claims automatically.                                                                                                             |
 
 ### 2. Deterministic Matching Score & Evidence Builder (`src/lib/matching.ts`)
 
@@ -84,13 +84,13 @@ The composite score (`0–100`) combines four weighted components (`DEFAULT_MATC
 
 $$\text{Score} = 0.40 \times \text{Similarity} + 0.30 \times \text{Reasoning} + 0.15 \times \text{Distance} + 0.15 \times \text{Time}$$
 
-- **Attribute Similarity (40%)**: Weighted comparison across normalized category, canonicalized colors (e.g., *charcoal/jet -> black*, *midnight -> navy*), brand, shape, materials, distinguishing marks, and token cosine similarity.
+- **Attribute Similarity (40%)**: Weighted comparison across normalized category, canonicalized colors (e.g., _charcoal/jet -> black_, _midnight -> navy_), brand, shape, materials, distinguishing marks, and token cosine similarity.
 - **Gemini Semantic Reasoning (30%)**: Server-side reasoning score (with graceful deterministic fallback if Gemini is temporarily unavailable).
 - **Distance Decay (15%)**: Haversine distance (`haversineKm`) with exponential decay relative to `DEFAULT_RADIUS_KM`.
 - **Time Proximity (15%)**: Temporal decay across `DEFAULT_TIME_WINDOW_DAYS`, with chronological consistency checks (a found report occurring far before a lost timestamp lowers confidence and surfaces a conflict).
 - **Score Threshold**: Matches scoring `< 35` (`MATCH_SCORE_THRESHOLD`) are suppressed to prevent noise.
 - **Duplicate Prevention**: Match IDs are deterministically keyed (`match_{lostId}_{foundId}`) so repeated scans update rather than duplicate records.
-- **Structured Evidence**: Every persisted match builds explicit `supporting`, `conflicting`, and `missing` evidence lists so users always see *why* two items matched and what remains unverified.
+- **Structured Evidence**: Every persisted match builds explicit `supporting`, `conflicting`, and `missing` evidence lists so users always see _why_ two items matched and what remains unverified.
 
 ---
 
@@ -133,15 +133,15 @@ FINDORA AI uses **Firestore-only compressed image storage** and does not require
 
 Copy `.env.example` to `.env` (`.env*` is gitignored; never commit real secrets):
 
-| Variable | Classification | Required | Description & Fallback |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | **[SECRET]** Server-only | Yes (for live AI) | Gemini API key used strictly by `server/gemini.ts`. Never prefix with `VITE_`. |
-| `HANDOVER_CODE_SECRET` | **[SECRET]** Server-only | Optional | HMAC signing key for one-time handover codes. Falls back to an ephemeral 256-bit random key per server startup if unset. |
-| `APP_URL` | **[RUNTIME]** Non-secret | Optional | Hosted base URL (provided by runtime environment). |
-| `PORT` | **[RUNTIME]** Non-secret | Optional | Express server listen port (defaults to `3000`). |
-| `VITE_GOOGLE_MAPS_API_KEY` | **[PUBLIC]** Client-safe | Optional | HTTP-referrer-restricted Google Maps JS & Places key. Falls back to manual location entry and list view if unset. |
-| `VITE_GOOGLE_MAPS_MAP_ID` | **[PUBLIC]** Client-safe | Optional | Cloud Map ID for Advanced Markers. Falls back gracefully if unset. |
-| `VITE_FIREBASE_VAPID_KEY` | **[PUBLIC]** Client-safe | Optional | FCM Web Push public VAPID key. In-app Firestore notifications continue working if unset. |
+| Variable                   | Classification           | Required          | Description & Fallback                                                                                                   |
+| :------------------------- | :----------------------- | :---------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`           | **[SECRET]** Server-only | Yes (for live AI) | Gemini API key used strictly by `server/gemini.ts`. Never prefix with `VITE_`.                                           |
+| `HANDOVER_CODE_SECRET`     | **[SECRET]** Server-only | Optional          | HMAC signing key for one-time handover codes. Falls back to an ephemeral 256-bit random key per server startup if unset. |
+| `APP_URL`                  | **[RUNTIME]** Non-secret | Optional          | Hosted base URL (provided by runtime environment).                                                                       |
+| `PORT`                     | **[RUNTIME]** Non-secret | Optional          | Express server listen port (defaults to `3000`).                                                                         |
+| `VITE_GOOGLE_MAPS_API_KEY` | **[PUBLIC]** Client-safe | Optional          | HTTP-referrer-restricted Google Maps JS & Places key. Falls back to manual location entry and list view if unset.        |
+| `VITE_GOOGLE_MAPS_MAP_ID`  | **[PUBLIC]** Client-safe | Optional          | Cloud Map ID for Advanced Markers. Falls back gracefully if unset.                                                       |
+| `VITE_FIREBASE_VAPID_KEY`  | **[PUBLIC]** Client-safe | Optional          | FCM Web Push public VAPID key. In-app Firestore notifications continue working if unset.                                 |
 
 Firebase Web App public configuration (`projectId`, `apiKey`, `authDomain`, `firestoreDatabaseId`) is loaded from `firebase-applet-config.json`.
 
@@ -225,7 +225,7 @@ FINDORA AI runs as a unified Express + Vite SPA server (`server.ts`) that serves
    ```bash
    firebase deploy --only firestore:rules,firestore:indexes
    ```
-   *(Do **not** deploy static-only `firebase deploy --only hosting` without a Cloud Run rewrite, because the `/api/*` backend runs on Node/Cloud Run.)*
+   _(Do **not** deploy static-only `firebase deploy --only hosting` without a Cloud Run rewrite, because the `/api/*` backend runs on Node/Cloud Run.)_
 
 ### Optional — Fronting Cloud Run with Firebase Hosting
 

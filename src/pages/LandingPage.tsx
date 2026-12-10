@@ -132,7 +132,8 @@ export const LandingPage: React.FC = () => {
                 </a>
               </div>
               <p className="text-xs text-muted">
-                No passwords to manage. Private clues stay hidden from public listings and claimants.
+                No passwords to manage. Private clues stay hidden from public listings and
+                claimants.
               </p>
             </div>
 
@@ -175,7 +176,8 @@ export const LandingPage: React.FC = () => {
                     real owners.
                   </li>
                   <li>
-                    Meeting strangers without verification or custody logs puts both parties at risk.
+                    Meeting strangers without verification or custody logs puts both parties at
+                    risk.
                   </li>
                 </ul>
               </div>
@@ -232,10 +234,7 @@ export const LandingPage: React.FC = () => {
                 body: 'Once the reporter confirms ownership, FINDORA recommends the nearest Recovery Hub, logs staff custody, and closes only on owner confirmation.',
               },
             ].map((step) => (
-              <div
-                key={step.num}
-                className="findora-card p-6 space-y-3"
-              >
+              <div key={step.num} className="findora-card p-6 space-y-3">
                 <span className="inline-block text-xs font-mono font-semibold text-teal-ink bg-surface-teal border border-teal/25 px-2.5 py-1 rounded-lg">
                   {step.num}
                 </span>
@@ -247,7 +246,11 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* Features with Editorial Visuals */}
-        <section id="capabilities" aria-labelledby="capabilities-heading" className="bg-surface border-y border-border py-16">
+        <section
+          id="capabilities"
+          aria-labelledby="capabilities-heading"
+          className="bg-surface border-y border-border py-16"
+        >
           <div className="max-w-6xl mx-auto px-4 sm:px-8 space-y-12">
             <h2 id="capabilities-heading" className="sr-only">
               Platform Capabilities
@@ -336,8 +339,8 @@ export const LandingPage: React.FC = () => {
                   <span>Automated Leak-Check Guard</span>
                 </div>
                 <p className="leading-relaxed text-slate-300">
-                  Verification questions are scanned server-side for secret tokens or leading
-                  yes/no phrasing and regenerated automatically if any leak is detected.
+                  Verification questions are scanned server-side for secret tokens or leading yes/no
+                  phrasing and regenerated automatically if any leak is detected.
                 </p>
               </div>
               <div className="space-y-2 border-t border-white/15 pt-4">

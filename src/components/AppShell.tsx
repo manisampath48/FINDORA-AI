@@ -60,12 +60,7 @@ const NAV_ITEMS: {
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
-  return (
-    tag === 'INPUT' ||
-    tag === 'TEXTAREA' ||
-    tag === 'SELECT' ||
-    target.isContentEditable
-  );
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -129,7 +124,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         </button>
       </div>
 
-      <nav aria-label="Main workspace navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav
+        aria-label="Main workspace navigation"
+        className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeRoute === item.id;
@@ -214,7 +212,10 @@ export const AppShell: React.FC<AppShellProps> = ({
       </div>
 
       {/* Desktop Sidebar */}
-      <aside aria-label="Workspace sidebar" className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+      <aside
+        aria-label="Workspace sidebar"
+        className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen"
+      >
         {sidebarContent}
       </aside>
 
@@ -287,11 +288,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 className="pl-7 pr-2.5 py-1.5 rounded-xl border border-[#334155] bg-[#1E293B] hover:bg-[#26354C] hover:border-[#19BCAF]/70 text-xs font-medium text-[#F8FAFC] cursor-pointer transition-colors"
               >
                 {LANGUAGE_OPTIONS.map((opt) => (
-                  <option
-                    key={opt.code}
-                    value={opt.code}
-                    className="bg-[#1E293B] text-[#F8FAFC]"
-                  >
+                  <option key={opt.code} value={opt.code} className="bg-[#1E293B] text-[#F8FAFC]">
                     {opt.nativeLabel}
                   </option>
                 ))}

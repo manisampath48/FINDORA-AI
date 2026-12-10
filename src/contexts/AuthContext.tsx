@@ -1,10 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import {
   auth,
@@ -45,7 +40,9 @@ function formatAuthError(err: unknown): string {
     case 'auth/unauthorized-domain':
       return 'This domain is not authorized for Firebase Google Authentication. Add it in the Firebase Console.';
     default:
-      return err instanceof Error ? err.message : 'Unable to complete Google sign-in. Please retry.';
+      return err instanceof Error
+        ? err.message
+        : 'Unable to complete Google sign-in. Please retry.';
   }
 }
 
@@ -88,7 +85,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // First sign-in creates profile with standard 'user' role (hubStaff can only be elevated server-side/admin)
           const initialProfile: UserProfile = {
             id: firebaseUser.uid,
-            name: (firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'FINDORA User').slice(0, 120),
+            name: (
+              firebaseUser.displayName ||
+              firebaseUser.email?.split('@')[0] ||
+              'FINDORA User'
+            ).slice(0, 120),
             email: (firebaseUser.email || '').slice(0, 254),
             photoURL: (firebaseUser.photoURL || '').slice(0, 512),
             role: 'user',
@@ -165,9 +166,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isHubStaff = Boolean(
     profile?.role === 'hubStaff' ||
-      (user?.email &&
-        user.emailVerified &&
-        user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase())
+    (user?.email &&
+      user.emailVerified &&
+      user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase())
   );
 
   return (

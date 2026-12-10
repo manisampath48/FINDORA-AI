@@ -100,7 +100,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
         );
       }
     } catch {
-      setError('Could not load your dashboard records from Firestore. Verify connection and retry.');
+      setError(
+        'Could not load your dashboard records from Firestore. Verify connection and retry.'
+      );
     } finally {
       setLoading(false);
     }
@@ -128,7 +130,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
   ).length;
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const recentActivity: { id: string; kind: string; title: string; detail: string; route: AppRoute }[] = [
+  const recentActivity: {
+    id: string;
+    kind: string;
+    title: string;
+    detail: string;
+    route: AppRoute;
+  }[] = [
     ...notifications.slice(0, 4).map((n) => ({
       id: `n-${n.id}`,
       kind: 'Notification',
@@ -197,16 +205,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
           </p>
           {!health.geminiConfigured && (
             <p>
-              Gemini API setup required: add <code className="font-mono font-semibold">GEMINI_API_KEY</code> in
-              Settings &gt; Secrets to enable AI attribute extraction, match reasoning, and
-              verification questions.
+              Gemini API setup required: add{' '}
+              <code className="font-mono font-semibold">GEMINI_API_KEY</code> in Settings &gt;
+              Secrets to enable AI attribute extraction, match reasoning, and verification
+              questions.
             </p>
           )}
           {!health.mapsConfigured && (
             <p>
               Google Maps setup required: add{' '}
-              <code className="font-mono font-semibold">VITE_GOOGLE_MAPS_API_KEY</code> to enable Places
-              autocomplete and interactive map pinning.
+              <code className="font-mono font-semibold">VITE_GOOGLE_MAPS_API_KEY</code> to enable
+              Places autocomplete and interactive map pinning.
             </p>
           )}
         </div>
@@ -253,9 +262,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
         ].map((kpi) => {
           const Icon = kpi.icon;
           const iconBg =
-            kpi.tone === 'teal'
-              ? 'bg-surface-teal text-teal-ink'
-              : 'bg-surface-cool text-blue-ink';
+            kpi.tone === 'teal' ? 'bg-surface-teal text-teal-ink' : 'bg-surface-cool text-blue-ink';
 
           return (
             <button
@@ -305,26 +312,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
           </div>
           <div className="space-y-3">
             {items.slice(0, 5).map((item) => {
-              const { stage, isClosed } = deriveCaseStage(
-                item,
-                matches,
-                claims,
-                recoveryRecords
-              );
+              const { stage, isClosed } = deriveCaseStage(item, matches, claims, recoveryRecords);
               return (
-                <article
-                  key={item.id}
-                  className="findora-card p-5 space-y-3.5"
-                >
+                <article key={item.id} className="findora-card p-5 space-y-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 space-y-0.5">
                       <p className="text-xs text-muted">
                         <span className="font-semibold text-ink uppercase">{item.type}</span> ·{' '}
                         {categoryLabel(item.category)} · {item.locationArea}
                       </p>
-                      <h4 className="text-sm font-bold text-ink truncate">
-                        {item.title}
-                      </h4>
+                      <h4 className="text-sm font-bold text-ink truncate">{item.title}</h4>
                     </div>
                     <button
                       type="button"
@@ -357,7 +354,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onUnre
 
       {/* Recent Activity (Real Data Only, Single Empty-State CTA when empty) */}
       <section className="space-y-3.5">
-        <h3 className="text-base font-bold tracking-tight text-ink">{t('dashboard.recentActivity')}</h3>
+        <h3 className="text-base font-bold tracking-tight text-ink">
+          {t('dashboard.recentActivity')}
+        </h3>
         {recentActivity.length === 0 ? (
           <EmptyState
             icon={<FolderSearch className="w-6 h-6" aria-hidden="true" />}

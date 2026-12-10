@@ -111,8 +111,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-warning-ink" aria-hidden="true" />
           <span>
             Firebase Cloud Messaging (FCM) Web Push requires configuring{' '}
-            <code className="font-mono font-semibold text-ink">VITE_FIREBASE_VAPID_KEY</code>. Real-time in-app
-            Firestore notifications are active now.
+            <code className="font-mono font-semibold text-ink">VITE_FIREBASE_VAPID_KEY</code>.
+            Real-time in-app Firestore notifications are active now.
           </span>
         </div>
       )}
@@ -139,11 +139,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       )}
 
       {pushMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="findora-card p-4 text-xs text-ink"
-        >
+        <div role="status" aria-live="polite" className="findora-card p-4 text-xs text-ink">
           {pushMessage}
         </div>
       )}
@@ -169,7 +165,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
               <div
                 key={notif.id}
                 className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                  notif.read ? 'bg-surface hover:bg-canvas/50' : 'bg-surface-teal/55 hover:bg-surface-teal/75'
+                  notif.read
+                    ? 'bg-surface hover:bg-canvas/50'
+                    : 'bg-surface-teal/55 hover:bg-surface-teal/75'
                 }`}
               >
                 <div className="space-y-1 min-w-0">

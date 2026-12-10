@@ -1,0 +1,9 @@
+dist/
+coverage/
+node_modules/
+.gmp_cache/
+.aistudio/
+bun.lock
+package-lock.json
+firestore.rules
+storage.rules

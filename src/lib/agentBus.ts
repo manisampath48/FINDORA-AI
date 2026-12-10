@@ -11,7 +11,11 @@ type Listener = (event: AgentActivityEvent) => void;
 
 const listeners = new Set<Listener>();
 
-export function emitAgentActivity(step: AgentPipelineStep, message: string, completed = false): void {
+export function emitAgentActivity(
+  step: AgentPipelineStep,
+  message: string,
+  completed = false
+): void {
   const evt: AgentActivityEvent = {
     step,
     message,

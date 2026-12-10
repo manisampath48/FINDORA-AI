@@ -150,7 +150,11 @@ export const HandoverCodePanel: React.FC<HandoverCodePanelProps> = ({
         <p className="text-xs text-muted">{t('handover.ownerNotice')}</p>
 
         {error && (
-          <div role="alert" aria-live="assertive" className="text-xs text-error-text flex items-center gap-1.5">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="text-xs text-error-text flex items-center gap-1.5"
+          >
             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>

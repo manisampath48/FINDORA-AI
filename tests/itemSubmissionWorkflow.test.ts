@@ -118,9 +118,9 @@ describe('End-to-End Found Item Submission & Firestore Media Retrieval Workflow'
     expect(mockBatchSet).toHaveBeenCalledTimes(3);
     expect(mockBatchCommit).toHaveBeenCalledTimes(1);
 
-    const [publicRef, publicPayload] = mockBatchSet.mock.calls[0];
-    const [privateRef, privatePayload] = mockBatchSet.mock.calls[1];
-    const [mediaRef, mediaPayload] = mockBatchSet.mock.calls[2];
+    const [publicRef, publicPayload] = mockBatchSet.mock.calls[0] ?? [];
+    const [privateRef, privatePayload] = mockBatchSet.mock.calls[1] ?? [];
+    const [mediaRef, mediaPayload] = mockBatchSet.mock.calls[2] ?? [];
 
     expect(publicRef.path).toMatch(/^items\/itm_/);
     expect(privateRef.path).toMatch(/^items\/itm_.*\/private\/details$/);

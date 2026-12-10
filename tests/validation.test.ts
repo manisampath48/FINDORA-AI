@@ -51,9 +51,9 @@ describe('Zod Schemas & Form Validation', () => {
       expect(
         reportItemFormSchema.safeParse({ ...validReportPayload(), category: 'furniture' }).success
       ).toBe(false);
-      expect(
-        reportItemFormSchema.safeParse({ ...validReportPayload(), title: 'Ab' }).success
-      ).toBe(false);
+      expect(reportItemFormSchema.safeParse({ ...validReportPayload(), title: 'Ab' }).success).toBe(
+        false
+      );
       expect(
         reportItemFormSchema.safeParse({
           ...validReportPayload(),
@@ -61,7 +61,8 @@ describe('Zod Schemas & Form Validation', () => {
         }).success
       ).toBe(false);
       expect(
-        reportItemFormSchema.safeParse({ ...validReportPayload(), description: 'Too short' }).success
+        reportItemFormSchema.safeParse({ ...validReportPayload(), description: 'Too short' })
+          .success
       ).toBe(false);
       expect(
         reportItemFormSchema.safeParse({
@@ -90,15 +91,15 @@ describe('Zod Schemas & Form Validation', () => {
       expect(
         reportItemFormSchema.safeParse({ ...validReportPayload(), locationArea: 'A' }).success
       ).toBe(false);
-      expect(
-        reportItemFormSchema.safeParse({ ...validReportPayload(), lat: 95 }).success
-      ).toBe(false);
-      expect(
-        reportItemFormSchema.safeParse({ ...validReportPayload(), lat: -91 }).success
-      ).toBe(false);
-      expect(
-        reportItemFormSchema.safeParse({ ...validReportPayload(), lng: 185 }).success
-      ).toBe(false);
+      expect(reportItemFormSchema.safeParse({ ...validReportPayload(), lat: 95 }).success).toBe(
+        false
+      );
+      expect(reportItemFormSchema.safeParse({ ...validReportPayload(), lat: -91 }).success).toBe(
+        false
+      );
+      expect(reportItemFormSchema.safeParse({ ...validReportPayload(), lng: 185 }).success).toBe(
+        false
+      );
     });
   });
 
@@ -109,9 +110,9 @@ describe('Zod Schemas & Form Validation', () => {
           answers: ['Blue case', 'Sticker inside', 'Gate 4'],
         }).success
       ).toBe(true);
-      expect(
-        claimAnswersSchema.safeParse({ answers: ['Only two', 'Answers'] }).success
-      ).toBe(false);
+      expect(claimAnswersSchema.safeParse({ answers: ['Only two', 'Answers'] }).success).toBe(
+        false
+      );
       expect(
         claimAnswersSchema.safeParse({ answers: ['One', 'Two', 'Three', 'Four'] }).success
       ).toBe(false);

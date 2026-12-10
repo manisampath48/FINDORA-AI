@@ -96,9 +96,7 @@ export const NearbyReportsMap: React.FC<NearbyReportsMapProps> = ({ reports }) =
               onClick={() => setViewMode('map')}
               aria-pressed={activeView === 'map'}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeView === 'map'
-                  ? 'bg-sidebar text-white'
-                  : 'text-muted hover:text-ink'
+                activeView === 'map' ? 'bg-sidebar text-white' : 'text-muted hover:text-ink'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -109,9 +107,7 @@ export const NearbyReportsMap: React.FC<NearbyReportsMapProps> = ({ reports }) =
               onClick={() => setViewMode('list')}
               aria-pressed={activeView === 'list'}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeView === 'list'
-                  ? 'bg-sidebar text-white'
-                  : 'text-muted hover:text-ink'
+                activeView === 'list' ? 'bg-sidebar text-white' : 'text-muted hover:text-ink'
               }`}
             >
               <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -139,11 +135,7 @@ export const NearbyReportsMap: React.FC<NearbyReportsMapProps> = ({ reports }) =
       ) : activeView === 'map' && canRenderMap ? (
         <div className="space-y-3">
           <div className="h-72 w-full rounded-xl overflow-hidden border border-border bg-surface">
-            <APIProvider
-              apiKey={apiKey}
-              libraries={['marker']}
-              onError={() => setMapFailed(true)}
-            >
+            <APIProvider apiKey={apiKey} libraries={['marker']} onError={() => setMapFailed(true)}>
               <GoogleMap
                 mapId={mapId}
                 defaultCenter={center}

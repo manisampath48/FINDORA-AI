@@ -101,9 +101,13 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       const result = buildGroundedMatchScore(lost, found, { geminiReasoningScore: 88 });
       expect(result.score).toBeGreaterThanOrEqual(MATCH_SCORE_THRESHOLD);
       expect(result.score).toBeGreaterThanOrEqual(80);
-      expect(result.evidence.supporting.some((s) => s.includes('Shared color attributes: black'))).toBe(true);
+      expect(
+        result.evidence.supporting.some((s) => s.includes('Shared color attributes: black'))
+      ).toBe(true);
       expect(result.evidence.supporting.some((s) => s.includes('Brand matches'))).toBe(true);
-      expect(result.evidence.supporting.some((s) => s.includes('protected private detail'))).toBe(true);
+      expect(result.evidence.supporting.some((s) => s.includes('protected private detail'))).toBe(
+        true
+      );
       expect(result.evidence.missing.some((m) => m.includes('text-only'))).toBe(true);
       expect(result.evidence.conflicting).toHaveLength(0);
     });
@@ -190,9 +194,15 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       expect(result.breakdown.reasoning).toBe(result.breakdown.similarity);
       expect(result.evidence.missing.some((m) => m.includes('Color data incomplete'))).toBe(true);
       expect(result.evidence.missing.some((m) => m.includes('Brand missing'))).toBe(true);
-      expect(result.evidence.missing.some((m) => m.includes('Distinctive markings are missing'))).toBe(true);
-      expect(result.evidence.missing.some((m) => m.includes('Only one report includes a photo'))).toBe(true);
-      expect(result.evidence.missing.some((m) => m.includes('Finder did not enter a hidden clue'))).toBe(true);
+      expect(
+        result.evidence.missing.some((m) => m.includes('Distinctive markings are missing'))
+      ).toBe(true);
+      expect(
+        result.evidence.missing.some((m) => m.includes('Only one report includes a photo'))
+      ).toBe(true);
+      expect(
+        result.evidence.missing.some((m) => m.includes('Finder did not enter a hidden clue'))
+      ).toBe(true);
     });
 
     it('flags category, color, brand, distance, and chronological conflicts and falls below threshold on incompatible items', () => {
@@ -235,7 +245,9 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       expect(result.evidence.conflicting.some((c) => c.includes('Category differs'))).toBe(true);
       expect(result.evidence.conflicting.some((c) => c.includes('Color mismatch'))).toBe(true);
       expect(result.evidence.conflicting.some((c) => c.includes('Brand conflict'))).toBe(true);
-      expect(result.evidence.conflicting.some((c) => c.includes('Chronological conflict'))).toBe(true);
+      expect(result.evidence.conflicting.some((c) => c.includes('Chronological conflict'))).toBe(
+        true
+      );
       expect(result.evidence.conflicting.some((c) => c.includes('Outside standard'))).toBe(true);
       expect(result.evidence.nextAction).toContain('human review');
     });
@@ -244,8 +256,12 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       const lost = makeItem({ id: 'l_clamp', type: 'lost', reporterId: 'u1' });
       const found = makeItem({ id: 'f_clamp', type: 'found', reporterId: 'u2' });
 
-      expect(buildGroundedMatchScore(lost, found, { geminiReasoningScore: 250 }).breakdown.reasoning).toBe(100);
-      expect(buildGroundedMatchScore(lost, found, { geminiReasoningScore: -40 }).breakdown.reasoning).toBe(0);
+      expect(
+        buildGroundedMatchScore(lost, found, { geminiReasoningScore: 250 }).breakdown.reasoning
+      ).toBe(100);
+      expect(
+        buildGroundedMatchScore(lost, found, { geminiReasoningScore: -40 }).breakdown.reasoning
+      ).toBe(0);
     });
 
     it('filters out same-user, same-type, closed, mismatched-category, out-of-radius, and out-of-window candidates', () => {
@@ -256,7 +272,13 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
         makeItem({ id: 'itm_closed', type: 'found', reporterId: 'user_3', status: 'closed' }),
         makeItem({ id: 'itm_wrong_cat', type: 'found', reporterId: 'user_4', category: 'keys' }),
         makeItem({ id: 'itm_other_cat', type: 'found', reporterId: 'user_5', category: 'other' }),
-        makeItem({ id: 'itm_too_far', type: 'found', reporterId: 'user_6', approxLat: 39.0, approxLng: -120.0 }),
+        makeItem({
+          id: 'itm_too_far',
+          type: 'found',
+          reporterId: 'user_6',
+          approxLat: 39.0,
+          approxLng: -120.0,
+        }),
         makeItem({
           id: 'itm_way_too_early',
           type: 'found',
@@ -276,7 +298,11 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       const candidates = filterCandidates(lost, pool, { maxCandidates: 20 });
       expect(candidates).toHaveLength(20);
       expect(candidates.every((c) => c.reporterId !== 'user_1' && c.type === 'found')).toBe(true);
-      expect(candidates.some((c) => c.id === 'itm_closed' || c.id === 'itm_wrong_cat' || c.id === 'itm_too_far')).toBe(false);
+      expect(
+        candidates.some(
+          (c) => c.id === 'itm_closed' || c.id === 'itm_wrong_cat' || c.id === 'itm_too_far'
+        )
+      ).toBe(false);
     });
   });
 
@@ -288,10 +314,26 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       expect(degLatKm).toBeGreaterThan(110);
       expect(degLatKm).toBeLessThan(112);
 
-      const base = makeItem({ approxLat: 37.77, approxLng: -122.42, locationArea: 'Central Station' });
-      const veryClose = makeItem({ approxLat: 37.775, approxLng: -122.42, locationArea: 'Central Station' });
-      const midRange = makeItem({ approxLat: 37.88, approxLng: -122.42, locationArea: 'North District' });
-      const farAway = makeItem({ approxLat: 38.2, approxLng: -122.42, locationArea: 'Distant City' });
+      const base = makeItem({
+        approxLat: 37.77,
+        approxLng: -122.42,
+        locationArea: 'Central Station',
+      });
+      const veryClose = makeItem({
+        approxLat: 37.775,
+        approxLng: -122.42,
+        locationArea: 'Central Station',
+      });
+      const midRange = makeItem({
+        approxLat: 37.88,
+        approxLng: -122.42,
+        locationArea: 'North District',
+      });
+      const farAway = makeItem({
+        approxLat: 38.2,
+        approxLng: -122.42,
+        locationArea: 'Distant City',
+      });
 
       const closeRes = computeDistanceScore(base, veryClose, 25);
       const midRes = computeDistanceScore(base, midRange, 25);
@@ -357,9 +399,13 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       expect(cosineSimilarity([Number.NaN, 1], [1, 1])).toBe(0);
 
       // Token cosine similarity
-      expect(tokenCosineSimilarity(['Sony', 'Earbuds', 'Black'], ['sony', 'earbuds', 'black'])).toBeCloseTo(1, 6);
+      expect(
+        tokenCosineSimilarity(['Sony', 'Earbuds', 'Black'], ['sony', 'earbuds', 'black'])
+      ).toBeCloseTo(1, 6);
       expect(tokenCosineSimilarity(['sony', 'earbuds'], ['bose', 'backpack'])).toBe(0);
-      expect(tokenCosineSimilarity(['sony', 'earbuds', 'case'], ['sony', 'case'])).toBeGreaterThan(0.7);
+      expect(tokenCosineSimilarity(['sony', 'earbuds', 'case'], ['sony', 'case'])).toBeGreaterThan(
+        0.7
+      );
       expect(tokenCosineSimilarity([], ['sony'])).toBe(0);
     });
 
@@ -412,7 +458,9 @@ describe('Matching Engine, Evidence Builder & Scoring Helpers', () => {
       ];
 
       expect(findNearestHub(37.7749, -122.4194, hubs)?.hub.id).toBe('hub_near');
-      expect(findNearestHub(37.7749, -122.4194, [hubs[2]])).toBeNull();
+      const inactiveHub = hubs[2];
+      expect(inactiveHub).toBeDefined();
+      expect(findNearestHub(37.7749, -122.4194, inactiveHub ? [inactiveHub] : [])).toBeNull();
     });
   });
 });
