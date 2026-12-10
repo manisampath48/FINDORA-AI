@@ -1,0 +1,336 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated FINDORA AI account created on Google sign-in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "role": { "type": "string", "enum": ["user", "hubStaff"] },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Item": {
+      "title": "Item",
+      "description": "Public lost or found item listing with generalized location and extracted attributes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["lost", "found"] },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["electronics", "wallets_ids", "keys", "bags", "jewelry_watches", "clothing", "documents", "other"]
+        },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "originalLanguage": { "type": "string", "enum": ["en", "hi", "te"] },
+        "hasPhoto": { "type": "boolean" },
+        "mediaId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventTime": { "type": "string", "maxLength": 40 },
+        "locationArea": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "approxLat": { "type": "number" },
+        "approxLng": { "type": "number" },
+        "placeId": { "type": "string", "maxLength": 256 },
+        "distinctiveTraits": { "type": "string", "maxLength": 1000 },
+        "extractedAttributes": { "type": "object" },
+        "hasPrivateClue": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["open", "matched", "claim_pending", "approved", "recovered", "closed"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "type",
+        "reporterId",
+        "reporterName",
+        "title",
+        "category",
+        "description",
+        "eventTime",
+        "locationArea",
+        "approxLat",
+        "approxLng",
+        "distinctiveTraits",
+        "extractedAttributes",
+        "hasPrivateClue",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateItemDetails": {
+      "title": "PrivateItemDetails",
+      "description": "Protected subcollection storing exact location and private identifying clues.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "exactAddress": { "type": "string", "maxLength": 300 },
+        "exactLat": { "type": "number" },
+        "exactLng": { "type": "number" },
+        "hiddenDetail": { "type": "string", "maxLength": 1000 },
+        "privateNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "reporterId", "exactAddress", "exactLat", "exactLng", "hiddenDetail", "privateNotes", "createdAt", "updatedAt"]
+    },
+    "ItemMedia": {
+      "title": "ItemMedia",
+      "description": "Firestore-only image storage subcollection storing browser-compressed base64 images (~200 KB target, strict 500 KB max encoded limit).",
+      "type": "object",
+      "properties": {
+        "imageData": { "type": "string", "minLength": 1, "maxLength": 512000 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileSize": { "type": "number" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "imageData",
+        "mimeType",
+        "fileName",
+        "fileSize",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Candidate match between a lost and found item with weighted score and grounded evidence.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemTitle": { "type": "string", "maxLength": 120 },
+        "foundItemTitle": { "type": "string", "maxLength": 120 },
+        "lostReporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundReporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "score": { "type": "number" },
+        "breakdown": { "type": "object" },
+        "weights": { "type": "object" },
+        "evidence": { "type": "object" },
+        "investigation": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "investigating", "claim_submitted", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "lostItemId",
+        "foundItemId",
+        "lostItemTitle",
+        "foundItemTitle",
+        "lostReporterId",
+        "foundReporterId",
+        "participantIds",
+        "score",
+        "breakdown",
+        "weights",
+        "evidence",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "Ownership verification workflow with 3 non-revealing questions and human final decision.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemTitle": { "type": "string", "maxLength": 120 },
+        "claimantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantName": { "type": "string", "maxLength": 120 },
+        "finderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finderName": { "type": "string", "maxLength": 120 },
+        "questions": { "type": "array" },
+        "answers": { "type": "array" },
+        "attemptCount": { "type": "number" },
+        "maxAttempts": { "type": "number" },
+        "locked": { "type": "boolean" },
+        "evaluationNotes": { "type": "string", "maxLength": 1000 },
+        "reviewerDecision": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["questions_ready", "submitted", "locked", "approved", "rejected"] },
+        "history": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "matchId",
+        "lostItemId",
+        "foundItemId",
+        "itemTitle",
+        "claimantId",
+        "claimantName",
+        "finderId",
+        "finderName",
+        "questions",
+        "answers",
+        "attemptCount",
+        "maxAttempts",
+        "locked",
+        "reviewerDecision",
+        "status",
+        "history",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Transactional deduplicated in-app notification keyed by dedupeKey.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dedupeKey": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": {
+          "type": "string",
+          "enum": ["match_found", "new_claim", "claim_approved", "claim_rejected", "recovery_update", "status_change"]
+        },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "linkPath": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "cooldownUntil": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dedupeKey", "userId", "matchId", "eventType", "title", "body", "linkPath", "read", "cooldownUntil", "createdAt", "updatedAt"]
+    },
+    "Hub": {
+      "title": "Hub",
+      "description": "Physical Recovery Hub facilitating safe item receipt and release.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 150 },
+        "address": { "type": "string", "maxLength": 300 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "hours": { "type": "string", "maxLength": 160 },
+        "contactInstructions": { "type": "string", "maxLength": 500 },
+        "staffEmails": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "address", "lat", "lng", "hours", "contactInstructions", "staffEmails", "active", "createdAt", "updatedAt"]
+    },
+    "RecoveryRecord": {
+      "title": "RecoveryRecord",
+      "description": "Auditable item recovery coordination and hub custody record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemTitle": { "type": "string", "maxLength": 120 },
+        "claimantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubName": { "type": "string", "maxLength": 150 },
+        "hubAddress": { "type": "string", "maxLength": 300 },
+        "handoverSlot": { "type": "string", "maxLength": 120 },
+        "coordinationNote": { "type": "string", "maxLength": 500 },
+        "contactShared": { "type": "string", "maxLength": 200 },
+        "hubReceiptConfirmedAt": { "type": "string", "maxLength": 40 },
+        "hubReceiptConfirmedBy": { "type": "string", "maxLength": 128 },
+        "hubReleaseConfirmedAt": { "type": "string", "maxLength": 40 },
+        "hubReleaseConfirmedBy": { "type": "string", "maxLength": 128 },
+        "userRecoveryConfirmedAt": { "type": "string", "maxLength": 40 },
+        "handoverCodeVerifiedAt": { "type": "string", "maxLength": 40 },
+        "handoverCodeVerifiedBy": { "type": "string", "maxLength": 128 },
+        "handoverVerificationMethod": { "type": "string", "enum": ["otp_code", "owner_direct"] },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "received_at_hub", "released_by_hub", "recovered", "cancelled"]
+        },
+        "auditTrail": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "claimId",
+        "matchId",
+        "lostItemId",
+        "foundItemId",
+        "itemTitle",
+        "claimantId",
+        "finderId",
+        "hubId",
+        "hubName",
+        "hubAddress",
+        "handoverSlot",
+        "coordinationNote",
+        "contactShared",
+        "status",
+        "auditTrail",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profile documents with RBAC roles."
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/Item" },
+      "description": "Public lost and found item reports without private clues."
+    },
+    "/items/{itemId}/private/{detailId}": {
+      "schema": { "$ref": "#/entities/PrivateItemDetails" },
+      "description": "Protected subcollection for exact address/coordinates and hidden clues."
+    },
+    "/items/{itemId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/ItemMedia" },
+      "description": "Firestore-only compressed image subcollection with verified owner-only write rules and strict 500 KB encoded limit."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Deduplicated candidate match records with explainable evidence."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/Claim" },
+      "description": "Ownership verification claims with attempt limits and human decisions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Transactional deduplicated user notifications keyed by dedupeKey."
+    },
+    "/hubs/{hubId}": {
+      "schema": { "$ref": "#/entities/Hub" },
+      "description": "Physical Recovery Hubs with hours and assigned hubStaff."
+    },
+    "/recovery_records/{recordId}": {
+      "schema": { "$ref": "#/entities/RecoveryRecord" },
+      "description": "Auditable handover coordination and recovery confirmation records."
+    }
+  }
+}

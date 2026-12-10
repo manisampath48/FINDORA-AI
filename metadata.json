@@ -1,0 +1,6 @@
+{
+  "name": "FINDORA AI",
+  "description": "AI-powered Lost & Found platform that matches lost and found items using multimodal analysis, explainable evidence, leak-checked ownership verification, and Recovery Hub handovers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
